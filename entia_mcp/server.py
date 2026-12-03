@@ -95,7 +95,7 @@ def _get(path: str, params: Optional[dict[str, Any]] = None) -> dict[str, Any]:
 
 def _mcp_call(tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """Direct JSON-RPC call to the live ENTIA MCP endpoint (no mcp-remote)."""
-    url = f"{MCP_URL}/mcp/"
+    url = f"{MCP_URL}/mcp"
     payload = {
         "jsonrpc": "2.0",
         "id": 1,
@@ -159,156 +159,47 @@ def _mcp_call(tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
 
 
 @mcp.tool()
-def entity_lookup(query: str) -> dict[str, Any]:
-    """Verify the identity of any business across 10 countries.
-
-    Use when: user asks "is this company legit?", "check CIF B80988678", "verify Telefonica".
-    Returns: Trust Score 0-100, BORME acts count, LEI, Wikidata QID, jurisdiction.
-
-    Example: entity_lookup("Telefonica")
-
-    Args:
-        query: Company name (Telefonica), CIF (A28015865), EU VAT (ESA28015865), or LEI (20 chars)
-    """
-    return _get(f"/v1/profile/{query}")
+def entity_lookup(query: str, country: str = "ES") -> dict[str, Any]:
+    """Resolve business identity using the hosted MCP contract; country is explicit."""
+    return _mcp_call("entity_lookup", {"q": query, "country": country})
 
 
 @mcp.tool()
-def search_entities(
-    q: str,
-    country: str = "ES",
-    sector: Optional[str] = None,
-    city: Optional[str] = None,
-    limit: int = 10,
-) -> dict[str, Any]:
-    """Browse the entity registry by name, sector, or city.
-
-    Use when: user asks "find me a dentist in Madrid", "list lawyers in Barcelona",
-              "show me car repair shops in Valencia".
-    Returns: Verified entities with name, phone, website, address, sector.
-
-    Example: search_entities(q="dental", city="Madrid", limit=5)
-
-    Args:
-        q: Search query — company name or keyword (dental, abogado, taller...)
-        country: ISO country code (ES, GB, FR, DE, ...). Default: ES
-        sector: Sector slug (dental, legal, reformas, estetica, veterinarios, asesorias...)
-        city: City name (Madrid, Barcelona, Valencia, Sevilla...)
-        limit: Max results 1-50. Default: 10
-    """
-    params: dict[str, Any] = {"q": q, "country": country, "limit": min(int(limit), 50)}
-    if sector:
-        params["sector"] = sector
-    if city:
-        params["city"] = city
-    return _get("/v1/search", params)
+def search_entities(q: str, country: str = "ES", sector: Optional[str] = None,
+                    city: Optional[str] = None, limit: int = 10) -> dict[str, Any]:
+    """Search the hosted MCP directory; the remote service determines coverage."""
+    args = {"q": q, "country": country, "limit": limit}
+    if sector is not None:
+        args["sector"] = sector
+    if city is not None:
+        args["city"] = city
+    return _mcp_call("search_entities", args)
 
 
-@mcp.tool()
 def borme_lookup(query: str) -> dict[str, Any]:
-    """Spanish mercantile acts from BORME (40.3M acts, 2009-2026). REST-only: retired from the public MCP surface.
-
-    Use when: user asks "who founded X?", "when was X incorporated?",
-              "directors of Santander", "corporate history of Inditex".
-    Returns: Acts count, key officers, founding date, corporate events.
-
-    Examples:
-      borme_lookup("Telefonica")   → 17,320 acts
-      borme_lookup("A28015865")    → Telefonica by CIF
-      borme_lookup("Santander")    → 50,722 acts
-
-    Args:
-        query: Company name or Spanish CIF (without ES prefix, e.g. A28015865)
-    """
-    result = _get(f"/v1/profile/{query}", {"country": "ES"})
-    borme = result.get("borme", {})
-    return {
-        "found": result.get("found", False),
-        "entity": result.get("entity", {}),
-        "borme": borme,
-        "borme_acts_count": borme.get("acts_count", 0),
-        "officers": borme.get("officers", []),
-        "founding_date": borme.get("founding_date"),
-        "trust_score": result.get("trust_score", {}),
-    }
+    """Legacy Python compatibility only; no standalone public BORME tool."""
+    return {"error": "tool_retired", "status_code": 410}
 
 
 @mcp.tool()
 def verify_vat(vat_id: str) -> dict[str, Any]:
-    """Verify an EU VAT number via VIES (live, 27 member states, sub-second).
-
-    Use when: user asks "is this VAT valid?", "verify ESA28015865",
-              "is this EU company registered?".
-    Returns: valid (bool), legal name, registered address, country.
-
-    Examples:
-      verify_vat("ESA28015865")    → Telefonica SA — valid
-      verify_vat("FR12345678901") → French company VAT check
-
-    Args:
-        vat_id: Full EU VAT with country prefix (ESA28015865, FR12345678901, DE123456789)
-    """
-    return _get(f"/v1/verify/vat/{vat_id}")
+    """Verify VAT through the hosted MCP tool."""
+    return _mcp_call("verify_vat", {"q": vat_id})
 
 
 @mcp.tool()
 def zone_profile(postal_code: str) -> dict[str, Any]:
-    """Spanish socioeconomic data by postal code (INE/SEPE/AEAT/MITMA/MITECO).
-
-    Use when: user asks "what's the income level in 28001?",
-              "unemployment rate in this area", "demographics of 08001 Barcelona".
-    Returns: Median income (AEAT), unemployment (SEPE), population (INE),
-             property price €/m² (MITMA), broadband coverage (MITECO).
-
-    Examples:
-      zone_profile("28001")   → Madrid Salamanca: income €99K, FTTH 99%
-      zone_profile("08001")   → Barcelona Eixample
-      zone_profile("41001")   → Sevilla Centro
-
-    Args:
-        postal_code: Spanish 5-digit postal code (28001, 08001, 41001...)
-    """
+    """Query the hosted Spanish postal-code tool."""
     return _mcp_call("zone_profile", {"postal_code": postal_code})
 
 
 @mcp.tool()
-def get_competitors(
-    sector: str,
-    city: str,
-    country: str = "ES",
-    limit: int = 10,
-) -> dict[str, Any]:
-    """Find competitors in the same sector and city.
-
-    Use when: user asks "who are the competitors?", "other dental clinics in Madrid",
-              "similar businesses in Barcelona".
-    Returns: Verified competitors with name, phone, website, address.
-
-    Examples:
-      get_competitors("dental", "Madrid")
-      get_competitors("legal", "Barcelona", limit=5)
-
-    Args:
-        sector: Sector slug (dental, legal, reformas, estetica, veterinarios, asesorias,
-                talleres, inmobiliarias, restaurantes, psicologia, gimnasios...)
-        city: City name (Madrid, Barcelona, Valencia, Sevilla, Zaragoza...)
-        country: ISO country code. Default: ES
-        limit: Max results 1-50. Default: 10
-    """
-    params: dict[str, Any] = {
-        "sector": sector,
-        "city": city,
-        "country": country,
-        "limit": min(int(limit), 50),
-    }
-    result = _get("/v1/search", params)
-    return {
-        "sector": sector,
-        "city": city,
-        "country": country,
-        "count": result.get("count", 0),
-        "competitors": result.get("entities", []),
-    }
+def get_competitors(sector: str, city: str, country: str = "ES",
+                    limit: int = 10) -> dict[str, Any]:
+    """Query the hosted competitors tool, which currently serves Spain only."""
+    if country.upper() != "ES":
+        return {"error": "unsupported_country", "status_code": 422}
+    return _mcp_call("get_competitors", {"sector": sector, "city": city, "limit": limit})
 
 
 # ---------------------------------------------------------------------------
