@@ -25,8 +25,8 @@
       "headers": [
         {
           "name": "X-ENTIA-Key",
-          "description": "ENTIA API key (get one at https://entia.systems/mcp-setup). OAuth 2.1 is also supported.",
-          "isRequired": false,
+          "description": "ENTIA API key, required for every tool call (no free plan). Get one at https://entia.systems/mcp-setup. OAuth 2.1 is also supported.",
+          "isRequired": true,
           "isSecret": true
         }
       ]
