@@ -1,7 +1,9 @@
 # AGENTS.md
 
-This repository publishes the public catalog/metadata for the ENTIA MCP server.
+This repository publishes the public catalogue metadata for the ENTIA MCP server and a thin client.
 
-- **Hosted endpoint (production):** `https://mcp.entia.systems/mcp` (streamable-http). Connect with `npx mcp-remote https://mcp.entia.systems/mcp`.
-- **Runtime stack:** Cloudflare (edge) + Hetzner (origin). No AWS, no GCP.
-- **Source of truth:** the live `tools/list` and `get_platform_stats` of the hosted endpoint, plus `https://entia.systems/.well-known/mcp.json` / `ai-pricing.json`. Catalog files here (`server.json`, `glama.json`) must mirror those exactly — no inflated or marketing figures.
+- **Hosted endpoint (production):** `https://mcp.entia.systems/mcp` (Streamable HTTP, API key or OAuth 2.1).
+- **Source of truth:** the live `tools/list` of the hosted endpoint and `https://entia.systems/.well-known/mcp.json` / `ai-pricing.json`. `README.md`, `server.json` and `glama.json` must mirror them exactly: 4 tools, no free plan, no inflated figures.
+- `entia_mcp/server.py` is a transparent stdio bridge: it must never re-implement or hard-code tools.
+- Do not describe how ENTIA obtains or combines company identifiers; link https://entia.systems/mcp-sources instead.
+- Registry identity: `io.github.entia-systems-core/entity-verification` (publish a new version, never a new name).

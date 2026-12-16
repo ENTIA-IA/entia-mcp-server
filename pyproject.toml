@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entia-mcp"
-version = "4.0.0"
-description = "ENTIA client - structured business intelligence for AI agents. 11,330,392 verified entities across 10 countries."
+version = "5.0.0"
+description = "ENTIA Counterparty Verification: client and stdio bridge for the hosted ENTIA MCP server (official registers, sanctions, public contracts, Spanish sector registers)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "PrecisionAI Marketing OU", email = "trust@entia.systems"}]
-keywords = ["entia", "mcp", "business-intelligence", "entity-verification", "langchain", "ai-agents"]
+keywords = ["entia", "mcp", "kyb", "counterparty-verification", "sanctions-screening", "ai-agents"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -19,14 +19,10 @@ classifiers = [
 ]
 dependencies = [
     "httpx>=0.27.0",
-    "pydantic>=2.7.0",
-    "pydantic-settings>=2.2.1",
-    "mcp>=1.8.0",
 ]
 
 [project.optional-dependencies]
-langchain = ["langchain-core>=0.3.0"]
-all = ["langchain-core>=0.3.0"]
+test = ["pytest>=8"]
 
 [project.scripts]
 entia-mcp-server = "entia_mcp.server:main"
@@ -34,6 +30,8 @@ entia-mcp-server = "entia_mcp.server:main"
 [project.urls]
 Homepage = "https://entia.systems"
 Documentation = "https://entia.systems/mcp-docs"
+Pricing = "https://entia.systems/pay-per-query-kyb-mcp"
+Sources = "https://entia.systems/mcp-sources"
 Repository = "https://github.com/ENTIA-IA/entia-mcp-server"
 "Get API Key" = "https://entia.systems/mcp-setup"
 

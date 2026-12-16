@@ -69,21 +69,33 @@ curl -s -X POST https://mcp.entia.systems/mcp \
 
 Built by [PrecisionAI Marketing OÜ](https://entia.systems) (Tallinn, Estonia, EU).
 
-> The Python package in `entia_mcp/` and the `examples/` predate Product 1 and target the previous tool set. Use the
-> remote server above.
+## Python client and stdio bridge
+
+`entia_mcp/` is a thin client for the hosted server. It never re-implements tools: the hosted `tools/list` is the
+source of truth.
+
+```bash
+pip install git+https://github.com/ENTIA-IA/entia-mcp-server
+ENTIA_API_KEY=entia_live_... entia-mcp-server   # stdio bridge for clients that only speak stdio
+```
+
+```python
+from entia_mcp import EntiaClient
+EntiaClient().call_tool("verificar_empresa", {"pais": "GB", "id": "00102498"})
+```
 
 ## License
 
 **Code: MIT** (see [`LICENSE`](LICENSE)). This server is a thin MCP wrapper: it
-speaks JSON-RPC and proxies to the ENTIA API. Keeping the wrapper open is
+speaks JSON-RPC and forwards every message to the hosted ENTIA MCP server. Keeping the wrapper open is
 deliberate — it lets any client audit exactly what is sent and returned.
 
 **Data: proprietary — MIT does not apply to it.** The verified-entity corpus
 reached through this server is licensed separately and access is controlled by
 API key. Use of the data is governed by the
-[Data Licensing Framework](https://entia.systems/legal/data-licensing),
-the [MCP Terms](https://entia.systems/legal/mcp-terms) and the
-[Terms of Service](https://entia.systems/legal/terms), and is protected by the
+[Data Licensing Framework](https://entia.systems/legal/en/data-licensing),
+the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
+[Terms of Service](https://entia.systems/terms), and is protected by the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 

@@ -1,6 +1,6 @@
-"""ENTIA MCP — Structured business intelligence for AI agents."""
+"""ENTIA Counterparty Verification: thin client and stdio bridge for the hosted MCP server."""
 
 from entia_mcp.client import EntiaClient, EntiaAPIError
 
 __all__ = ["EntiaClient", "EntiaAPIError"]
-__version__ = "4.0.0"
+__version__ = "5.0.0"
