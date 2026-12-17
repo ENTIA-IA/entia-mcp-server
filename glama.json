@@ -1,21 +1,21 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
-  "name": "ENTIA Entity Verification",
-  "description": "Verified business identity for AI agents via 15 MCP tools across 10 registry countries (11,330,391 indexed entities in a dated reference snapshot; field-level coverage varies). Official national company identifiers, BORME history, GLEIF/LEI, and VIES EU VAT validation on demand; a company registration number is NOT proof of active VAT registration. TRACE 100 entities/month free; paid plans count distinct entities consulted per billing quota, no overage charges. API/MCP access does not grant bulk extraction, redistribution, or AI training rights. Canonical current tariffs: https://entia.systems/.well-known/ai-pricing.json; source/methodology: https://entia.systems/mcp-docs",
+  "name": "ENTIA Counterparty Verification",
+  "description": "Counterparty company checks for AI agents, from official registers only. 4 MCP tools: verificar_empresa (company identity in its official register: Spain by NIF/CIF, with the Commercial Registry sheet and BORME acts where ENTIA holds a verified NIF-to-sheet link, otherwise the ENTIA Identity Graph identity, labelled as such; FR, GB, NO, FI, IE by official id; any company by LEI), riesgo_sanciones (EU, UN, OFAC and UK sanctions lists, entities only), contratos_y_ayudas (public contracts and grants: PLACSP, BDNS, TED, CORDIS) and habilitaciones (official Spanish sector registers). Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS signature). Natural persons are never returned. Pay per query with data (Por uso: EUR 0.05 or 0.10 per query, charged only when data is returned, monthly cap EUR 50) or BUILD EUR 99/month and INTEGRATE EUR 399/month. No free plan. Prices: https://entia.systems/.well-known/ai-pricing.json; sources and licences: https://entia.systems/mcp-sources",
   "icon": "https://entia.systems/assets/entia_logo_official.png",
   "logo": "https://entia.systems/assets/entia_logo_official.png",
-  "homepage": "https://entia.systems",
+  "homepage": "https://entia.systems/mcp-counterparty-verification",
   "documentation": "https://entia.systems/mcp-docs",
   "repository": "https://github.com/ENTIA-IA/entia-mcp-server",
   "publisher": "PrecisionAI Marketing OÜ",
   "license": "MIT",
   "categories": [
-    "business-intelligence",
     "compliance",
     "due-diligence",
     "kyb",
+    "sanctions-screening",
     "entity-verification",
-    "spain",
+    "public-procurement",
     "europe",
     "government-data"
   ],
@@ -32,76 +32,34 @@
     "command": "npx",
     "args": [
       "mcp-remote",
-      "https://mcp.entia.systems/mcp"
+      "https://mcp.entia.systems/mcp",
+      "--header",
+      "X-ENTIA-Key:${ENTIA_API_KEY}"
     ]
   },
   "env": [
     {
       "name": "ENTIA_API_KEY",
-      "description": "Optional API key (entia_live_...) for paid plans. Without a key, entity_lookup returns a free preview. Plans: https://entia.systems/pricing",
-      "required": false
+      "description": "ENTIA API key (entia_live_...). Required for every tool call: there is no free plan. Plans and keys: https://entia.systems/mcp-setup",
+      "required": true
     }
   ],
   "tools": [
     {
-      "name": "entity_lookup",
-      "description": "Look up any business entity by name, CIF/NIF, EU VAT or LEI. Cross-checks BORME, VIES, GLEIF."
+      "name": "verificar_empresa",
+      "description": "Verify a company in its official register. Spain by NIF/CIF or exact legal name: legal name and, where ENTIA holds a verified NIF-to-sheet link, the Commercial Registry sheet (Hoja) and BORME acts; otherwise the identity from the ENTIA Identity Graph, labelled as such. FR, GB, NO, FI, IE by official id (legal name, legal form, status, registered office); any company by LEI. EUR 0.05 per query with data."
     },
     {
-      "name": "search_entities",
-      "description": "Search verified entities by name, keyword, country, city or sector."
+      "name": "riesgo_sanciones",
+      "description": "Screen a company (by NIF, by country + id, or by name) against the EU, UN, US OFAC and UK consolidated sanctions lists (entities only). A match requires human review. EUR 0.10 per evaluated screening."
     },
     {
-      "name": "verify_vat",
-      "description": "Real-time EU VAT validation via VIES (27 member states)."
+      "name": "contratos_y_ayudas",
+      "description": "Public contracts and grants of a company: Spanish PLACSP and BDNS, plus TED award notices and CORDIS projects. EUR 0.10 per query with at least one contract or grant."
     },
     {
-      "name": "zone_profile",
-      "description": "Socioeconomic profile of a Spanish postal code (INE/SEPE/AEAT): income, employment, business density."
-    },
-    {
-      "name": "get_competitors",
-      "description": "Real competitors in the same sector and city. Spain only on the public surface."
-    },
-    {
-      "name": "get_showcase",
-      "description": "Curated IBEX35 + EU showcase entities. Free, does not consume quota."
-    },
-    {
-      "name": "professional_lookup",
-      "description": "Verify professional registrations across 24 Spanish health/legal/psychology verticals. Requires DPA (GDPR Art. 28)."
-    },
-    {
-      "name": "get_full_dossier",
-      "description": "Aggregator: 90+ fields about an entity in one call (combines 4 ENTIA sources)."
-    },
-    {
-      "name": "get_platform_stats",
-      "description": "Live platform stats: entities, sources. Free, does not consume quota."
-    },
-    {
-      "name": "run_risk_audit",
-      "description": "AI-readiness + digital risk audit for any domain."
-    },
-    {
-      "name": "get_entia_home",
-      "description": "Full Schema.org JSON-LD @graph for an entity (Entia Home)."
-    },
-    {
-      "name": "get_entity_home_projection",
-      "description": "Read the entity_home_projection.v1 snapshot for an Entia Home (claims + projection + policy)."
-    },
-    {
-      "name": "get_identity_verification",
-      "description": "Fail-closed commercial identity status from the canonical Entia Home projection."
-    },
-    {
-      "name": "search",
-      "description": "ChatGPT-compatible search over the ENTIA registry (wraps search_entities, free preview)."
-    },
-    {
-      "name": "fetch",
-      "description": "ChatGPT-compatible fetch of one company's free registry preview by id (wraps entity_lookup)."
+      "name": "habilitaciones",
+      "description": "Official Spanish sector and regional registers where a company is listed. Spain only, by NIF. EUR 0.05 per query with at least one register entry."
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.entia-systems-core/entity-verification",
-  "title": "ENTIA Entity Verification",
-  "description": "Verified business identity and entity resolution for AI agents: EU VAT, BORME and GLEIF.",
-  "version": "4.4.2",
-  "websiteUrl": "https://entia.systems",
+  "title": "ENTIA Counterparty Verification",
+  "description": "Counterparty checks for AI agents from official registers: identity, sanctions, contracts.",
+  "version": "5.0.0",
+  "websiteUrl": "https://entia.systems/mcp-counterparty-verification",
   "repository": {
     "url": "https://github.com/ENTIA-IA/entia-mcp-server",
     "source": "github"
@@ -21,7 +21,15 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.entia.systems/mcp"
+      "url": "https://mcp.entia.systems/mcp",
+      "headers": [
+        {
+          "name": "X-ENTIA-Key",
+          "description": "ENTIA API key, required for every tool call (no free plan). Get one at https://entia.systems/mcp-setup. OAuth 2.1 is also supported.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }
