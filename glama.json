@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "ENTIA Counterparty Verification",
-  "description": "Counterparty company checks for AI agents, from official registers only. 4 MCP tools: verificar_empresa (company identity in its official register: Spain by NIF/CIF; FR, GB, NO, FI, IE by official id; any company by LEI), riesgo_sanciones (EU, UN, OFAC and UK sanctions lists, entities only), contratos_y_ayudas (public contracts and grants: PLACSP, BDNS, TED, CORDIS) and habilitaciones (official Spanish sector registers). Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS signature). Natural persons are never returned. Pay per query with data (Por uso: EUR 0.05 or 0.10 per query, charged only when data is returned, monthly cap EUR 50) or BUILD EUR 99/month and INTEGRATE EUR 399/month. No free plan. Prices: https://entia.systems/.well-known/ai-pricing.json; sources and licences: https://entia.systems/mcp-sources",
+  "description": "Counterparty company checks for AI agents, from official registers only. 4 MCP tools: verificar_empresa (company identity in its official register: Spain by NIF/CIF, with the Commercial Registry sheet and BORME acts where ENTIA holds a verified NIF-to-sheet link, otherwise the ENTIA Identity Graph identity, labelled as such; FR, GB, NO, FI, IE by official id; any company by LEI), riesgo_sanciones (EU, UN, OFAC and UK sanctions lists, entities only), contratos_y_ayudas (public contracts and grants: PLACSP, BDNS, TED, CORDIS) and habilitaciones (official Spanish sector registers). Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS signature). Natural persons are never returned. Pay per query with data (Por uso: EUR 0.05 or 0.10 per query, charged only when data is returned, monthly cap EUR 50) or BUILD EUR 99/month and INTEGRATE EUR 399/month. No free plan. Prices: https://entia.systems/.well-known/ai-pricing.json; sources and licences: https://entia.systems/mcp-sources",
   "icon": "https://entia.systems/assets/entia_logo_official.png",
   "logo": "https://entia.systems/assets/entia_logo_official.png",
   "homepage": "https://entia.systems/mcp-counterparty-verification",
@@ -47,7 +47,7 @@
   "tools": [
     {
       "name": "verificar_empresa",
-      "description": "Verify a company in its official register: legal name, legal form, status, registered office and LEI. Spain by NIF/CIF; FR, GB, NO, FI, IE by official id; any company by LEI. EUR 0.05 per query with data."
+      "description": "Verify a company in its official register. Spain by NIF/CIF or exact legal name: legal name and, where ENTIA holds a verified NIF-to-sheet link, the Commercial Registry sheet (Hoja) and BORME acts; otherwise the identity from the ENTIA Identity Graph, labelled as such. FR, GB, NO, FI, IE by official id (legal name, legal form, status, registered office); any company by LEI. EUR 0.05 per query with data."
     },
     {
       "name": "riesgo_sanciones",

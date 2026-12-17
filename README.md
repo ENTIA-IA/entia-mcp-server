@@ -7,7 +7,7 @@ the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 
 | Tool | What it answers | Price (Por uso) |
 |---|---|---|
-| `verificar_empresa` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name; FR, GB, NO, FI, IE by `pais` + official id; any company by LEI. | EUR 0.05 per query with data |
+| `verificar_empresa` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name: legal name and, where ENTIA holds a verified NIF-to-sheet link, the Commercial Registry sheet (Hoja) and BORME acts; otherwise the identity from the ENTIA Identity Graph, labelled as such. FR, GB, NO, FI, IE by `pais` + official id; any company by LEI. | EUR 0.05 per query with data |
 | `riesgo_sanciones` | Is it on the EU, UN, OFAC or UK consolidated sanctions lists? (entities only; a match requires human review) | EUR 0.10 per query |
 | `contratos_y_ayudas` | Which public contracts and grants has it received? (PLACSP, BDNS, TED, CORDIS) | EUR 0.10 per query with data |
 | `habilitaciones` | In which official Spanish sector and regional registers is it listed? (Spain only) | EUR 0.05 per query with data |
