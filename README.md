@@ -3,27 +3,33 @@
 Before your agent contracts, pays or recommends a company, ENTIA checks it against **official registers only** and returns
 the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 
-## 4 MCP tools
+## 6 MCP tools
 
-| Tool | What it answers | Price (Por uso) |
-|---|---|---|
-| `verificar_empresa` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name: legal name and, where ENTIA holds a verified NIF-to-sheet link, the Commercial Registry sheet (Hoja) and BORME acts; otherwise the identity from the ENTIA Identity Graph, labelled as such. FR, GB, NO, FI, IE by `pais` + official id; any company by LEI. | EUR 0.05 per query with data |
-| `riesgo_sanciones` | Is it on the EU, UN, OFAC or UK consolidated sanctions lists? (entities only; a match requires human review) | EUR 0.10 per query |
-| `contratos_y_ayudas` | Which public contracts and grants has it received? (PLACSP, BDNS, TED, CORDIS) | EUR 0.10 per query with data |
-| `habilitaciones` | In which official Spanish sector and regional registers is it listed? (Spain only) | EUR 0.05 per query with data |
+Same price in every country. Prices exclude taxes.
+
+| Tool | What it answers | Price (Por uso) | BUILD / INTEGRATE units |
+|---|---|---|---|
+| `cobertura` | Which countries ENTIA covers, what each tool returns in each country, the identifier it needs and the price per level. Call it first. | Free, no key needed | 0 |
+| `verificar_empresa` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name: legal name with the NIF attributed by ENTIA Identity Graph, and whether the registry level has the Commercial Registry sheet for it. FR, GB, NO, FI, IE by `pais` + official id; any company by LEI. | EUR 0.05 per query when the company is found | 1 |
+| `verificar_empresa_registro` | Spain, registry level: the Commercial Registry sheet (Hoja) and BORME acts of a company by NIF/CIF or exact legal name. If no sheet is linked, nothing is returned and nothing is charged. | EUR 0.50 per query with the sheet | 10 |
+| `riesgo_sanciones` | Is it on the EU, UN, OFAC or UK consolidated sanctions lists? (entities only; a match requires human review) | EUR 0.25 per evaluated screening (match, review or no match) | 5 |
+| `contratos_y_ayudas` | Which public contracts and grants has it received? (PLACSP, BDNS, TED, CORDIS) | EUR 0.10 per query with data | 2 |
+| `habilitaciones` | In which official Spanish sector and regional registers is it listed? (Spain only) | EUR 0.05 per query with data | 1 |
 
 Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS
-signature). Natural persons (sole traders, directors) are never returned. Failed calls are never charged.
+signature). Natural persons (sole traders, directors) are never returned. Failed calls are never charged, and the same
+query repeated on the same UTC day is charged once.
 
 ## Plans
 
 | Plan | Price | Includes |
 |---|---|---|
 | Por uso | No monthly fee | Pay per query with data (prices above), billed monthly. Monthly spending cap EUR 50, raised on request. |
-| BUILD | EUR 99 / month | 2,300 weighted units / month |
+| BUILD | EUR 99 / month | 2,300 weighted units / month (1 unit = EUR 0.05 of the Por uso price) |
 | INTEGRATE | EUR 399 / month | 10,000 weighted units / month |
+| Empresa | On request | Volume and contract terms: https://entia.systems/mcp-setup#enterprise |
 
-There is no free plan: the 4 tools require a key. `tools/list` is public. Canonical prices:
+There is no free plan: the 5 paid tools require a key. `cobertura` and `tools/list` are public. Canonical prices:
 [ai-pricing.json](https://entia.systems/.well-known/ai-pricing.json).
 
 ## Connect (< 2 minutes)
@@ -47,7 +53,7 @@ There is no free plan: the 4 tools require a key. `tools/list` is public. Canoni
 }
 ```
 
-`Authorization: Bearer <key>` is also accepted. Without a key, a tool call returns HTTP 401.
+`Authorization: Bearer <key>` is also accepted. Without a key, a call to a paid tool returns HTTP 401.
 
 **Quick test** (lists the tools, no key needed):
 
@@ -99,4 +105,4 @@ the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 
-<!-- last-synced: 2026-12-16 — Product 1 launch: tools/list (4 tools), ai-pricing.json v2.0.0. -->
+<!-- last-synced: 2026-12-17 — Prices v2: tools/list (6 tools), mcp.json 5.1.0-p1, ai-pricing.json v2.1.0. -->
