@@ -1,0 +1,5 @@
+# Add to ~/.codex/config.toml. Codex sends the value of the ENTIA_API_KEY environment variable
+# as the X-ENTIA-Key header. Get a key at https://entia.systems/mcp-setup
+[mcp_servers.entia]
+url = "https://mcp.entia.systems/mcp"
+env_http_headers = { "X-ENTIA-Key" = "ENTIA_API_KEY" }

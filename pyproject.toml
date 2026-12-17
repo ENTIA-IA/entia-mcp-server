@@ -22,7 +22,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+verify = ["cryptography>=42"]
+test = ["pytest>=8", "cryptography>=42"]
 
 [project.scripts]
 entia-mcp-server = "entia_mcp.server:main"

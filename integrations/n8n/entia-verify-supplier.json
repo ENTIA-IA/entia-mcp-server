@@ -1,0 +1,359 @@
+{
+  "name": "ENTIA - Verify a supplier before onboarding (identity + sanctions)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "entia-verify-supplier",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "05ba1b1f-1a50-5cbc-a672-5976d19ce166",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "51041c4a-0a06-527f-b57a-02aaa8b29666",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_WEBHOOK_CREDENTIAL",
+          "name": "Webhook secret"
+        }
+      },
+      "notes": "Protected by a Header Auth credential (for example X-Webhook-Secret) so nobody else can spend your ENTIA quota or release payments."
+    },
+    {
+      "parameters": {},
+      "id": "bd8f6df3-f833-52a9-b177-6d1bc923281a",
+      "name": "Run with example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\"nif\": \"A28015865\", \"ref\": \"supplier-0001\"} }];"
+      },
+      "id": "267eac4c-01b8-5217-86e7-82ab82169b68",
+      "name": "Example input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ENTIA MCP endpoint. Keep the key in the \"ENTIA API key\" credential (Header Auth, name X-ENTIA-Key).\nconst ENTIA_MCP_URL = 'https://mcp.entia.systems/mcp';\nconst src = $json.body ?? $json;\nconst query = {};\nfor (const k of ['nif', 'pais', 'id', 'nombre']) if (src[k]) query[k] = String(src[k]).trim();\nif (!query.nif && !(query.pais && query.id) && !query.nombre) {\n  return { json: { input_error: 'Give nif (Spain), or pais + id (FR, GB, NO, FI, IE, LEI), or nombre. Nothing was called or charged.' } };\n}\nreturn { json: { mcp_url: ENTIA_MCP_URL, query, ref: src.ref ?? null } };"
+      },
+      "id": "cda15718-c5a3-59ff-acc3-46f262626b54",
+      "name": "Prepare query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d761ba46-a004-595f-b181-45a7502c9cc6",
+              "leftValue": "={{ $json.input_error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8cfba3b3-ac1b-5021-a5fc-30c89c771e8c",
+      "name": "Input OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.input_error }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "a3a69676-3f0b-509e-ba8e-07a3bf772fbe",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.mcp_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'verificar_empresa', arguments: $json.query } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "749390a3-ff62-5d4c-b1bf-82b7b467d796",
+      "name": "verificar_empresa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "ENTIA API key"
+        }
+      },
+      "notes": "ENTIA verificar_empresa. Credential: Header Auth, name X-ENTIA-Key, value your entia_live_ key."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare query').item.json.mcp_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'riesgo_sanciones', arguments: $('Prepare query').item.json.query } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "999e787b-dc69-520f-8d93-ef51e9cc4aea",
+      "name": "riesgo_sanciones",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "ENTIA API key"
+        }
+      },
+      "notes": "ENTIA riesgo_sanciones. Credential: Header Auth, name X-ENTIA-Key, value your entia_live_ key."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Reads an ENTIA MCP answer (HTTP Request with full response, never error).\n// Returns {ok, status, data, recibo} or {ok:false, error}. An error is never read as \"no data\".\nfunction readEntia(res, tool) {\n  const status = res.statusCode;\n  let body = res.body;\n  if (typeof body === 'string') {\n    const t = body.trim();\n    const line = t.startsWith('{') ? t : (t.split('\\n').find(l => l.startsWith('data:')) || '').slice(5);\n    try { body = JSON.parse(line); } catch (e) { body = null; }\n  }\n  if (status === 401) return { ok: false, status, error: `${tool}: ENTIA API key missing or invalid (HTTP 401). Get one at https://entia.systems/mcp-setup` };\n  if (status === 429) return { ok: false, status, error: `${tool}: rate limit or plan quota reached (HTTP 429)` };\n  if (!body) return { ok: false, status, error: `${tool}: unreadable answer (HTTP ${status})` };\n  if (body.error) return { ok: false, status, error: `${tool}: ${body.error.message} (HTTP ${status})` };\n  const r = body.result || {};\n  let p = r.structuredContent;\n  if (!p) { try { p = JSON.parse((r.content || []).find(c => c.type === 'text')?.text || 'null'); } catch (e) { p = null; } }\n  if (r.isError || !p || !p.data) return { ok: false, status, error: `${tool}: ${(p && (p.message || p.error)) || 'tool error'} (HTTP ${status})` };\n  if (!p.recibo || p.recibo.signature_status !== 'SIGNED') return { ok: false, status, error: `${tool}: answer without a signed receipt` };\n  return { ok: true, status, data: p.data, recibo: p.recibo };\n}\n// True only when the register returned exactly one company (no homonyms).\nfunction oneCompany(id) {\n  if (!id.ok || id.data.encontrada !== true || id.data.aviso_homonimos) return false;\n  const n = (id.data.coincidencias || []).length;\n  return n === 1 || (n === 0 && !!id.data.identidad);\n}const prep = $('Prepare query').item.json;\nconst id = readEntia($('verificar_empresa').item.json, 'verificar_empresa');\nconst sc = readEntia($json, 'riesgo_sanciones');\nlet decision, reason;\nif (sc.ok && sc.data.resultado === 'COINCIDENCIA') {\n  decision = 'BLOCK'; reason = 'Exact match on a sanctions list: stop and escalate to a human.';\n} else if (!id.ok || !sc.ok) {\n  decision = 'ERROR'; reason = [id.error, sc.error].filter(Boolean).join(' | ');\n} else if (!id.data.encontrada) {\n  decision = 'REVIEW'; reason = 'Not found in the official register.';\n} else if (!oneCompany(id)) {\n  decision = 'REVIEW'; reason = 'More than one company matches (homonyms): confirm the identifier.';\n} else if (sc.data.resultado !== 'SIN_COINCIDENCIAS' || sc.data.cobertura_parcial) {\n  decision = 'REVIEW'; reason = `Sanctions screening: ${sc.data.resultado}${sc.data.cobertura_parcial ? ' (partial coverage)' : ''}. Human review required.`;\n} else {\n  decision = 'OK'; reason = 'Found in the official register; no match on EU, UN, OFAC or UK lists. This does not replace due diligence.';\n}\nreturn { json: {\n  ref: prep.ref, query: prep.query, decision, reason,\n  company: id.ok ? (id.data.coincidencias?.length ? id.data.coincidencias : id.data.identidad) : null,\n  registry_level_available: id.ok ? (id.data.nivel_registro_disponible ?? null) : null,\n  sanctions: sc.ok ? { resultado: sc.data.resultado, coincidencias: sc.data.coincidencias, lists_updated: sc.data.fechas_listas } : null,\n  receipts: [id, sc].filter(x => x.ok).map(x => ({ tool: x.recibo.tool, receipt_id: x.recibo.receipt_id, data_sha256: x.recibo.data_sha256, signature_status: x.recibo.signature_status })),\n  verify_receipts_at: 'https://api.entia.systems/api/v1/v3/contraparte/recibo_clave',\n} };"
+      },
+      "id": "782d27c8-b135-55b8-a71e-b1050b764bad",
+      "name": "Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": "={{ $json.decision === 'ERROR' ? 502 : 200 }}"
+        }
+      },
+      "id": "4b23d623-d728-567b-8745-7ff8b51bcb8b",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ENTIA: verify a supplier before onboarding\n\nPOST `{\"nif\":\"A28015865\"}` (Spain) or `{\"pais\":\"NO\",\"id\":\"923609016\"}` (FR, GB, NO, FI, IE, LEI) to the webhook, or press *Run with example*.\n\n1. **verificar_empresa**: is it in the official register? EUR 0.05 when found.\n2. **riesgo_sanciones**: EU, UN, OFAC, UK lists. EUR 0.25 when fully evaluated.\n3. **Decision**: OK / REVIEW / BLOCK / ERROR, fail-closed, with the signed receipt ids.\n\nSetup: create a *Header Auth* credential named **ENTIA API key** (name `X-ENTIA-Key`, value your key from https://entia.systems/mcp-setup) and select it in both HTTP nodes; protect the Webhook with a second *Header Auth* credential (**Webhook secret**). Prices exclude taxes; failed calls are not charged.",
+        "height": 380,
+        "width": 640,
+        "color": 5
+      },
+      "id": "665155fd-491d-5c2d-8973-2998c60594aa",
+      "name": "Note 171c7f",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run with example": {
+      "main": [
+        [
+          {
+            "node": "Example input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example input": {
+      "main": [
+        [
+          {
+            "node": "Prepare query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare query": {
+      "main": [
+        [
+          {
+            "node": "Input OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input OK?": {
+      "main": [
+        [
+          {
+            "node": "verificar_empresa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_empresa": {
+      "main": [
+        [
+          {
+            "node": "riesgo_sanciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "riesgo_sanciones": {
+      "main": [
+        [
+          {
+            "node": "Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

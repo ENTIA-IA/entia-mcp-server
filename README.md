@@ -63,6 +63,13 @@ curl -s -X POST https://mcp.entia.systems/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
+## Ready-made integrations and examples
+
+- **Clients:** one-file configs for Claude Code, ChatGPT, Cursor, Windsurf, VS Code and Codex in [`integrations/`](integrations/).
+- **n8n:** import-ready workflows to verify a supplier and to screen a payee before paying, plus a chat agent, in [`integrations/n8n/`](integrations/n8n/).
+- **Code:** [Python](examples/python/supplier_check.py), [Node.js](examples/node/supplier_check.mjs) and [curl](examples/curl/README.md) supplier checks with a fail-closed decision.
+- **Receipts:** verify any ENTIA answer offline (data hash + Ed25519 signature) with `entia_mcp.verify_receipt` or [`examples/python/verify_receipt.py`](examples/python/verify_receipt.py).
+
 ## Links
 
 - Product page: https://entia.systems/mcp-counterparty-verification
@@ -86,8 +93,10 @@ ENTIA_API_KEY=entia_live_... entia-mcp-server   # stdio bridge for clients that 
 ```
 
 ```python
-from entia_mcp import EntiaClient
-EntiaClient().call_tool("verificar_empresa", {"pais": "GB", "id": "00102498"})
+from entia_mcp import EntiaClient, tool_payload, verify_receipt
+
+answer = tool_payload(EntiaClient().call_tool("verificar_empresa", {"nif": "A28015865"}))
+verify_receipt(answer)   # needs: pip install "entia-mcp[verify] @ git+https://github.com/ENTIA-IA/entia-mcp-server"
 ```
 
 ## License
