@@ -20,7 +20,8 @@
     "government-data"
   ],
   "maintainers": [
-    "entia-systems-core"
+    "entia-systems-core",
+    "entiaia-stack"
   ],
   "remotes": [
     {
