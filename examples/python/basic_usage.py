@@ -1,6 +1,6 @@
 """Call the hosted ENTIA MCP server from Python.
 
-    ENTIA_API_KEY=entia_live_... python examples/basic_usage.py
+    ENTIA_API_KEY=entia_live_... python examples/python/basic_usage.py
 
 Charged on the Por uso plan only when the answer returns data
 (verificar_empresa EUR 0.05). Prices exclude taxes.

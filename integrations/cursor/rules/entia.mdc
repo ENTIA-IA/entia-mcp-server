@@ -1,0 +1,12 @@
+---
+description: How to use the ENTIA counterparty-verification MCP tools and read their answers
+alwaysApply: false
+---
+
+- Call `cobertura` (free) first when you do not know which identifier a country needs or what a tool costs.
+- Spain: pass `nif` (legal-entity NIF/CIF). FR, GB, NO, FI, IE: pass `pais` + `id` (official id). Any country: `pais: "LEI"` + `id`.
+- Every answer is `{data, recibo}`. Quote `recibo.receipt_id` when you report a result.
+- A missing field is missing: never read it as zero or fill it in.
+- `riesgo_sanciones.resultado`: `COINCIDENCIA` = exact match, stop and escalate to a human; `REVISAR` = possible match, human review; `NO_EVALUADO` or `cobertura_parcial: true` = not a clean result; only `SIN_COINCIDENCIAS` is clean, and it does not replace due diligence.
+- Natural persons are never returned. Do not ask ENTIA about individuals.
+- Paid tools cost money on the user's key (EUR 0.05 to 0.50 per query with data). Do not loop over large lists without the user's go-ahead.

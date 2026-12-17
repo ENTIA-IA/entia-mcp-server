@@ -1,0 +1,139 @@
+{
+  "name": "ENTIA - Counterparty check agent (MCP Client Tool)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "128daf15-e736-5da0-a335-f795e0dc3e2f",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "3f781ea5-f4d1-515f-900e-6e6bceb1422d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a counterparty-check assistant. Use the ENTIA tools to answer questions about companies.\n- If you do not know which identifier a country needs or what a tool costs, call cobertura first (free).\n- Spain: pass nif. FR, GB, NO, FI, IE: pais + id. Any country: pais LEI + id.\n- Report only what the tools return. A missing field is missing: never fill it in.\n- riesgo_sanciones: COINCIDENCIA means stop and escalate to a human; REVISAR, NO_EVALUADO or partial coverage mean human review; only SIN_COINCIDENCIAS is clean, and it does not replace due diligence.\n- Paid tools cost EUR 0.05 to 0.50 per query with data. Say which tools you will call before calling more than three.\n- End every answer with the receipt_id of each ENTIA answer you used.\n- ENTIA never returns natural persons; do not look up individuals."
+        }
+      },
+      "id": "b8543298-2af0-5be4-8fb1-f6b6f5e06a33",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {}
+      },
+      "id": "bb54525a-946c-5578-8ad0-5ea5ef7f12cf",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        540
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.entia.systems/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "headerAuth",
+        "include": "all",
+        "options": {}
+      },
+      "id": "081b25ab-5792-57c2-8004-dc5959ffbbb8",
+      "name": "ENTIA MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        540
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "ENTIA API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## ENTIA counterparty agent (chat)\n\nAn AI Agent with the **ENTIA MCP** server as a tool (`https://mcp.entia.systems/mcp`, HTTP Streamable).\n\nAsk: *Can we sign with the Spanish company A28015865? Check identity, sanctions and public contracts.*\n\nSetup: *Header Auth* credential **ENTIA API key** (name `X-ENTIA-Key`, key from https://entia.systems/mcp-setup) and any chat model (Anthropic shown; swap for OpenAI, Gemini or Mistral).\n\n`cobertura` is free. Paid tools: EUR 0.05 to 0.50 per query with data, excluding taxes.",
+        "height": 360,
+        "width": 600,
+        "color": 5
+      },
+      "id": "7414e59c-b249-5726-93ca-9413b3e5173f",
+      "name": "Note 7004b7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENTIA MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

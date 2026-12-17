@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "entia": {
+      "serverUrl": "https://mcp.entia.systems/mcp",
+      "headers": { "X-ENTIA-Key": "${env:ENTIA_API_KEY}" }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "entia-key",
+      "description": "ENTIA API key (https://entia.systems/mcp-setup)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "entia": {
+      "type": "http",
+      "url": "https://mcp.entia.systems/mcp",
+      "headers": { "X-ENTIA-Key": "${input:entia-key}" }
+    }
+  }
+}
