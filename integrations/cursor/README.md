@@ -25,7 +25,7 @@ Ask the agent, for example:
 
 - *"Use ENTIA cobertura to show which countries and identifiers you can check, and the price of each tool."* (free)
 - *"Before we add this supplier to `vendors.yaml`, verify NIF A28015865 with ENTIA and screen it for sanctions. Show the receipt ids."* (EUR 0.05 + 0.25)
-- *"Write a pre-commit check that calls ENTIA riesgo_sanciones for every new counterparty in `suppliers.csv` and fails on COINCIDENCIA or REVISAR."*
+- *"Write a pre-commit check that calls ENTIA riesgo_sanciones for every new counterparty in `suppliers.csv` and fails unless the result is SIN_COINCIDENCIAS with full coverage."*
 
 [`.cursor/rules/entia.mdc`](rules/entia.mdc) tells the agent how to read ENTIA answers (missing fields are
 missing, a match needs human review, cite the receipt). Copy it to `.cursor/rules/` in your project.

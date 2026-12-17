@@ -5,6 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "entia-screen-before-paying",
+        "authentication": "headerAuth",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -16,7 +17,14 @@
         0,
         300
       ],
-      "webhookId": "cf687d2a-1871-5ae5-a776-75b8d6822445"
+      "webhookId": "cf687d2a-1871-5ae5-a776-75b8d6822445",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_WEBHOOK_CREDENTIAL",
+          "name": "Webhook secret"
+        }
+      },
+      "notes": "Protected by a Header Auth credential (for example X-Webhook-Secret) so nobody else can spend your ENTIA quota or release payments."
     },
     {
       "parameters": {},
@@ -32,7 +40,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "return { json: {\"pago_id\": \"INV-2026-0042\", \"importe\": 1250.0, \"moneda\": \"EUR\", \"beneficiario\": {\"nif\": \"A28015865\"}} };"
+        "jsCode": "return [{ json: {\"pago_id\": \"INV-2026-0042\", \"importe\": 1250.0, \"moneda\": \"EUR\", \"beneficiario\": {\"nif\": \"A28015865\"}} }];"
       },
       "id": "d13c5549-c9db-55b1-b7d5-effeae9957d4",
       "name": "Example input",
@@ -125,7 +133,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'riesgo_sanciones', arguments: $json.query } }) }}",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'verificar_empresa', arguments: $json.query } }) }}",
         "options": {
           "response": {
             "response": {
@@ -137,11 +145,55 @@
         }
       },
       "id": "256efd0e-e518-588e-bca4-13556eb63186",
-      "name": "riesgo_sanciones",
+      "name": "verificar_empresa",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         880,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "ENTIA API key"
+        }
+      },
+      "notes": "ENTIA verificar_empresa. Credential: Header Auth, name X-ENTIA-Key, value your entia_live_ key."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare query').item.json.mcp_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'riesgo_sanciones', arguments: $('Prepare query').item.json.query } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "b4752d73-b32a-5ecb-b3cf-1ef720331bbd",
+      "name": "riesgo_sanciones",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
         300
       ],
       "credentials": {
@@ -155,14 +207,14 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Reads an ENTIA MCP answer (HTTP Request with full response, never error).\n// Returns {ok, status, data, recibo} or {ok:false, error}. An error is never read as \"no data\".\nfunction readEntia(res, tool) {\n  const status = res.statusCode;\n  let body = res.body;\n  if (typeof body === 'string') {\n    const t = body.trim();\n    const line = t.startsWith('{') ? t : (t.split('\\n').find(l => l.startsWith('data:')) || '').slice(5);\n    try { body = JSON.parse(line); } catch (e) { body = null; }\n  }\n  if (status === 401) return { ok: false, status, error: `${tool}: ENTIA API key missing or invalid (HTTP 401). Get one at https://entia.systems/mcp-setup` };\n  if (status === 429) return { ok: false, status, error: `${tool}: rate limit or plan quota reached (HTTP 429)` };\n  if (!body) return { ok: false, status, error: `${tool}: unreadable answer (HTTP ${status})` };\n  if (body.error) return { ok: false, status, error: `${tool}: ${body.error.message} (HTTP ${status})` };\n  const r = body.result || {};\n  let p = r.structuredContent;\n  if (!p) { try { p = JSON.parse((r.content || []).find(c => c.type === 'text')?.text || 'null'); } catch (e) { p = null; } }\n  if (r.isError || !p || !p.data) return { ok: false, status, error: `${tool}: ${(p && (p.message || p.error)) || 'tool error'} (HTTP ${status})` };\n  return { ok: true, status, data: p.data, recibo: p.recibo };\n}const prep = $('Prepare query').item.json;\nconst sc = readEntia($json, 'riesgo_sanciones');\nlet decision, reason;\nif (!sc.ok) { decision = 'HOLD'; reason = `Screening failed, payment held: ${sc.error}`; }\nelse if (sc.data.resultado === 'COINCIDENCIA') { decision = 'BLOCK'; reason = 'Exact match on a sanctions list. Do not pay; escalate to compliance.'; }\nelse if (sc.data.resultado === 'SIN_COINCIDENCIAS' && !sc.data.cobertura_parcial) { decision = 'RELEASE'; reason = 'No match on EU, UN, OFAC or UK lists (does not replace due diligence).'; }\nelse { decision = 'HOLD'; reason = `Screening ${sc.data.resultado}${sc.data.cobertura_parcial ? ' with partial coverage' : ''}: human review before paying.`; }\nreturn { json: {\n  pago: prep.pago, beneficiario: prep.query, decision, reason, release_payment: decision === 'RELEASE',\n  sanctions: sc.ok ? { resultado: sc.data.resultado, consultado: sc.data.consultado, coincidencias: sc.data.coincidencias, lists_updated: sc.data.fechas_listas } : null,\n  receipt: sc.ok ? { receipt_id: sc.recibo.receipt_id, issued_at: sc.recibo.issued_at, data_sha256: sc.recibo.data_sha256, signature_status: sc.recibo.signature_status } : null,\n} };"
+        "jsCode": "// Reads an ENTIA MCP answer (HTTP Request with full response, never error).\n// Returns {ok, status, data, recibo} or {ok:false, error}. An error is never read as \"no data\".\nfunction readEntia(res, tool) {\n  const status = res.statusCode;\n  let body = res.body;\n  if (typeof body === 'string') {\n    const t = body.trim();\n    const line = t.startsWith('{') ? t : (t.split('\\n').find(l => l.startsWith('data:')) || '').slice(5);\n    try { body = JSON.parse(line); } catch (e) { body = null; }\n  }\n  if (status === 401) return { ok: false, status, error: `${tool}: ENTIA API key missing or invalid (HTTP 401). Get one at https://entia.systems/mcp-setup` };\n  if (status === 429) return { ok: false, status, error: `${tool}: rate limit or plan quota reached (HTTP 429)` };\n  if (!body) return { ok: false, status, error: `${tool}: unreadable answer (HTTP ${status})` };\n  if (body.error) return { ok: false, status, error: `${tool}: ${body.error.message} (HTTP ${status})` };\n  const r = body.result || {};\n  let p = r.structuredContent;\n  if (!p) { try { p = JSON.parse((r.content || []).find(c => c.type === 'text')?.text || 'null'); } catch (e) { p = null; } }\n  if (r.isError || !p || !p.data) return { ok: false, status, error: `${tool}: ${(p && (p.message || p.error)) || 'tool error'} (HTTP ${status})` };\n  if (!p.recibo || p.recibo.signature_status !== 'SIGNED') return { ok: false, status, error: `${tool}: answer without a signed receipt` };\n  return { ok: true, status, data: p.data, recibo: p.recibo };\n}\n// True only when the register returned exactly one company (no homonyms).\nfunction oneCompany(id) {\n  if (!id.ok || id.data.encontrada !== true || id.data.aviso_homonimos) return false;\n  const n = (id.data.coincidencias || []).length;\n  return n === 1 || (n === 0 && !!id.data.identidad);\n}const prep = $('Prepare query').item.json;\nconst id = readEntia($('verificar_empresa').item.json, 'verificar_empresa');\nconst sc = readEntia($json, 'riesgo_sanciones');\nlet decision, reason;\nif (sc.ok && sc.data.resultado === 'COINCIDENCIA') { decision = 'BLOCK'; reason = 'Exact match on a sanctions list. Do not pay; escalate to compliance.'; }\nelse if (!id.ok || !sc.ok) { decision = 'HOLD'; reason = `Check failed, payment held: ${[id.error, sc.error].filter(Boolean).join(' | ')}`; }\nelse if (!oneCompany(id)) { decision = 'HOLD'; reason = id.data.encontrada ? 'More than one company matches the payee: confirm the identifier before paying.' : 'Payee not found in the official register: human review before paying.'; }\nelse if (sc.data.resultado === 'SIN_COINCIDENCIAS' && !sc.data.cobertura_parcial) { decision = 'RELEASE'; reason = 'Payee found in the official register; no match on EU, UN, OFAC or UK lists (does not replace due diligence).'; }\nelse { decision = 'HOLD'; reason = `Screening ${sc.data.resultado}${sc.data.cobertura_parcial ? ' with partial coverage' : ''}: human review before paying.`; }\nreturn { json: {\n  pago: prep.pago, beneficiario: prep.query, decision, reason, release_payment: decision === 'RELEASE',\n  sanctions: sc.ok ? { resultado: sc.data.resultado, consultado: sc.data.consultado, coincidencias: sc.data.coincidencias, lists_updated: sc.data.fechas_listas } : null,\n  payee: id.ok ? (id.data.coincidencias?.length ? id.data.coincidencias : id.data.identidad) : null,\n  receipts: [id, sc].filter(x => x.ok).map(x => ({ tool: x.recibo.tool, receipt_id: x.recibo.receipt_id, issued_at: x.recibo.issued_at, data_sha256: x.recibo.data_sha256, signature_status: x.recibo.signature_status })),\n} };"
       },
-      "id": "b4752d73-b32a-5ecb-b3cf-1ef720331bbd",
+      "id": "3e5b0f16-512a-5456-b28f-e4cf22280f18",
       "name": "Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
+        1320,
         300
       ]
     },
@@ -172,12 +224,12 @@
         "responseBody": "={{ JSON.stringify($json) }}",
         "options": {}
       },
-      "id": "3e5b0f16-512a-5456-b28f-e4cf22280f18",
+      "id": "3a1de2e5-2eca-5b1e-a3de-428729af57d7",
       "name": "Respond",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1320,
+        1540,
         300
       ]
     },
@@ -206,46 +258,46 @@
         },
         "options": {}
       },
-      "id": "3a1de2e5-2eca-5b1e-a3de-428729af57d7",
+      "id": "a473d36c-f122-54ad-9ca5-c6d2ef677577",
       "name": "Release payment?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1540,
+        1760,
         300
       ]
     },
     {
       "parameters": {},
-      "id": "a473d36c-f122-54ad-9ca5-c6d2ef677577",
+      "id": "427a9c22-a38e-579a-a403-87c04dd18617",
       "name": "Release payment (connect your bank or ERP)",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1780,
+        2000,
         200
       ]
     },
     {
       "parameters": {},
-      "id": "427a9c22-a38e-579a-a403-87c04dd18617",
+      "id": "463135dc-1f03-535b-9f22-6c9382045bfa",
       "name": "Hold for review (connect Slack, email or a ticket)",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1780,
+        2000,
         420
       ]
     },
     {
       "parameters": {
-        "content": "## ENTIA: sanctions screening before paying\n\nPOST a payment `{\"pago_id\":\"INV-1\",\"importe\":1250,\"beneficiario\":{\"nif\":\"A28015865\"}}` (or `{\"pais\":\"GB\",\"id\":\"...\"}`, or `{\"nombre\":\"...\"}`) or press *Run with example*.\n\n**riesgo_sanciones** screens the payee against the EU, UN, OFAC and UK consolidated lists (entities only). EUR 0.25 when fully evaluated; failed calls are not charged.\n\nFail-closed: only `SIN_COINCIDENCIAS` with full coverage releases the payment. `COINCIDENCIA` blocks, `REVISAR`, `NO_EVALUADO`, partial coverage or any error hold it for a human. Each decision keeps the signed receipt id for your audit trail.\n\nSetup: *Header Auth* credential **ENTIA API key** (name `X-ENTIA-Key`). Key: https://entia.systems/mcp-setup",
+        "content": "## ENTIA: sanctions screening before paying\n\nPOST a payment `{\"pago_id\":\"INV-1\",\"importe\":1250,\"beneficiario\":{\"nif\":\"A28015865\"}}` (or `{\"pais\":\"GB\",\"id\":\"...\"}`, or `{\"nombre\":\"...\"}`) or press *Run with example*.\n\n**verificar_empresa** confirms the payee is exactly one company in its official register (EUR 0.05 when found) and **riesgo_sanciones** screens it against the EU, UN, OFAC and UK consolidated lists, entities only (EUR 0.25 when fully evaluated). Failed calls are not charged.\n\nFail-closed: only one company found plus `SIN_COINCIDENCIAS` with full coverage releases the payment. `COINCIDENCIA` blocks, `REVISAR`, `NO_EVALUADO`, partial coverage or any error hold it for a human. Each decision keeps the signed receipt id for your audit trail.\n\nSetup: *Header Auth* credential **ENTIA API key** (name `X-ENTIA-Key`, key from https://entia.systems/mcp-setup) in both ENTIA nodes, and a second *Header Auth* credential **Webhook secret** on the Webhook so only your systems can call it.",
         "height": 400,
         "width": 640,
         "color": 5
       },
-      "id": "f9b00e58-3feb-5eb2-a16b-9a336bad4602",
-      "name": "Note 463135",
+      "id": "3f781ea5-f4d1-515f-900e-6e6bceb1422d",
+      "name": "Note f9b00e",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -303,7 +355,7 @@
       "main": [
         [
           {
-            "node": "riesgo_sanciones",
+            "node": "verificar_empresa",
             "type": "main",
             "index": 0
           }
@@ -311,6 +363,17 @@
         [
           {
             "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_empresa": {
+      "main": [
+        [
+          {
+            "node": "riesgo_sanciones",
             "type": "main",
             "index": 0
           }

@@ -8,8 +8,8 @@ Cost on the Por uso plan (prices exclude taxes): verificar_empresa EUR 0.05 when
 riesgo_sanciones EUR 0.25 when the screening is fully evaluated. Failed calls and answers without data
 are not charged. Get a key at https://entia.systems/mcp-setup
 
-The decision is fail-closed: anything other than a found company with a complete screening and no match
-goes to human review. A sanctions match always requires human review; no match does not replace due
+The decision is fail-closed: anything other than exactly one company found, a complete screening with no
+match and two verified receipts goes to human review. A sanctions match always requires human review; no match does not replace due
 diligence.
 """
 
@@ -22,11 +22,21 @@ import sys
 from entia_mcp import EntiaAPIError, EntiaClient, EntiaToolError, ReceiptError, tool_payload, verify_receipt
 
 
-def decide(identity: dict, screening: dict) -> str:
+def one_company(identity: dict) -> bool:
+    """Exactly one company in the register, no homonyms."""
+    if identity.get("encontrada") is not True or identity.get("aviso_homonimos"):
+        return False
+    n = len(identity.get("coincidencias") or [])
+    return n == 1 or (n == 0 and bool(identity.get("identidad")))
+
+
+def decide(identity: dict, screening: dict, receipts_ok: bool) -> str:
     if screening.get("resultado") == "COINCIDENCIA":
         return "BLOCK"            # exact match on a sanctions list: stop and escalate
-    if not identity.get("encontrada"):
-        return "REVIEW"           # not found in the official register
+    if not one_company(identity):
+        return "REVIEW"           # not found, or more than one company matches
+    if not receipts_ok:
+        return "REVIEW"           # an answer could not be verified against ENTIA's signature
     if screening.get("resultado") != "SIN_COINCIDENCIAS" or screening.get("cobertura_parcial"):
         return "REVIEW"           # possible match, not evaluated, or partial coverage
     return "OK"
@@ -51,17 +61,18 @@ def main() -> int:
         print(f"ENTIA call failed, nothing approved: {exc}", file=sys.stderr)
         return 2
 
-    receipts = []
+    receipts, receipts_ok = [], True
     for name, payload in (("verificar_empresa", identity), ("riesgo_sanciones", screening)):
         try:
             verify_receipt(payload)
             status = "verified"
         except ReceiptError as exc:
             status = f"NOT verified: {exc}"
+            receipts_ok = False
         receipts.append({"tool": name, "receipt_id": payload["recibo"].get("receipt_id"), "signature": status})
 
     report = {
-        "decision": decide(identity["data"], screening["data"]),
+        "decision": decide(identity["data"], screening["data"], receipts_ok),
         "company": identity["data"].get("coincidencias") or identity["data"].get("identidad"),
         "sanctions": {"resultado": screening["data"].get("resultado"),
                       "coincidencias": screening["data"].get("coincidencias"),
