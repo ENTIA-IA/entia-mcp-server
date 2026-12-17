@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "ENTIA Counterparty Verification",
-  "description": "Counterparty company checks for AI agents, from official registers only. 4 MCP tools: verificar_empresa (company identity in its official register: Spain by NIF/CIF, with the Commercial Registry sheet and BORME acts where ENTIA holds a verified NIF-to-sheet link, otherwise the ENTIA Identity Graph identity, labelled as such; FR, GB, NO, FI, IE by official id; any company by LEI), riesgo_sanciones (EU, UN, OFAC and UK sanctions lists, entities only), contratos_y_ayudas (public contracts and grants: PLACSP, BDNS, TED, CORDIS) and habilitaciones (official Spanish sector registers). Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS signature). Natural persons are never returned. Pay per query with data (Por uso: EUR 0.05 or 0.10 per query, charged only when data is returned, monthly cap EUR 50) or BUILD EUR 99/month and INTEGRATE EUR 399/month. No free plan. Prices: https://entia.systems/.well-known/ai-pricing.json; sources and licences: https://entia.systems/mcp-sources",
+  "description": "Counterparty company checks for AI agents, from official registers only. 6 MCP tools: cobertura (free, no key: coverage, identifiers and price per level by country), verificar_empresa (company identity in its official register: Spain by NIF/CIF with the NIF attributed by ENTIA Identity Graph; FR, GB, NO, FI, IE by official id; any company by LEI), verificar_empresa_registro (Spain: Commercial Registry sheet and BORME acts), riesgo_sanciones (EU, UN, OFAC and UK sanctions lists, entities only), contratos_y_ayudas (public contracts and grants: PLACSP, BDNS, TED, CORDIS) and habilitaciones (official Spanish sector registers). Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS signature). Natural persons are never returned. Por uso, same price in every country: EUR 0.05 (verificar_empresa, habilitaciones), 0.10 (contratos_y_ayudas), 0.25 (riesgo_sanciones), 0.50 (verificar_empresa_registro), monthly cap EUR 50; or BUILD EUR 99/month (2,300 units) and INTEGRATE EUR 399/month (10,000 units), 1 unit = EUR 0.05. Prices exclude taxes. No free plan. Prices: https://entia.systems/.well-known/ai-pricing.json; sources and licences: https://entia.systems/mcp-sources",
   "icon": "https://entia.systems/assets/entia_logo_official.png",
   "logo": "https://entia.systems/assets/entia_logo_official.png",
   "homepage": "https://entia.systems/mcp-counterparty-verification",
@@ -41,26 +41,34 @@
   "env": [
     {
       "name": "ENTIA_API_KEY",
-      "description": "ENTIA API key (entia_live_...). Required for every tool call: there is no free plan. Plans and keys: https://entia.systems/mcp-setup",
+      "description": "ENTIA API key (entia_live_...). Required for every tool except the free cobertura tool: there is no free plan. Plans and keys: https://entia.systems/mcp-setup",
       "required": true
     }
   ],
   "tools": [
     {
+      "name": "cobertura",
+      "description": "Free, no API key needed and never charged. Which countries ENTIA covers, what each tool returns in each country, the identifier it needs, and the price per level (same price in every country). Optional pais filters one country (ES, FR, GB, NO, FI, IE or LEI)."
+    },
+    {
       "name": "verificar_empresa",
-      "description": "Verify a company in its official register. Spain by NIF/CIF or exact legal name: legal name and, where ENTIA holds a verified NIF-to-sheet link, the Commercial Registry sheet (Hoja) and BORME acts; otherwise the identity from the ENTIA Identity Graph, labelled as such. FR, GB, NO, FI, IE by official id (legal name, legal form, status, registered office); any company by LEI. EUR 0.05 per query with data."
+      "description": "Verify a company in its official register (identity level). Spain by NIF/CIF or exact legal name: legal name with the NIF attributed by ENTIA Identity Graph, and whether the registry level has the Commercial Registry sheet for it. FR, GB, NO, FI, IE by official id (legal name, legal form, status, registered office); any company by LEI. EUR 0.05 per query when the company is found (1 unit)."
+    },
+    {
+      "name": "verificar_empresa_registro",
+      "description": "Spain only, registry level. Commercial Registry sheet (Hoja) and BORME acts of a company by NIF/CIF or exact legal name. If no sheet is linked, nothing is returned and nothing is charged. EUR 0.50 per query with the sheet (10 units)."
     },
     {
       "name": "riesgo_sanciones",
-      "description": "Screen a company (by NIF, by country + id, or by name) against the EU, UN, US OFAC and UK consolidated sanctions lists (entities only). A match requires human review. EUR 0.10 per evaluated screening."
+      "description": "Screen a company (by NIF, by country + id, or by name) against the EU, UN, US OFAC and UK consolidated sanctions lists (entities only). A match requires human review. EUR 0.25 per evaluated screening, match or no match (5 units)."
     },
     {
       "name": "contratos_y_ayudas",
-      "description": "Public contracts and grants of a company: Spanish PLACSP and BDNS, plus TED award notices and CORDIS projects. EUR 0.10 per query with at least one contract or grant."
+      "description": "Public contracts and grants of a company: Spanish PLACSP and BDNS, plus TED award notices and CORDIS projects. EUR 0.10 per query with at least one contract or grant (2 units)."
     },
     {
       "name": "habilitaciones",
-      "description": "Official Spanish sector and regional registers where a company is listed. Spain only, by NIF. EUR 0.05 per query with at least one register entry."
+      "description": "Official Spanish sector and regional registers where a company is listed. Spain only, by NIF. EUR 0.05 per query with at least one register entry (1 unit)."
     }
   ]
 }
