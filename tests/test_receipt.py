@@ -93,3 +93,22 @@ def test_public_key_for_another_key_id_is_rejected(monkeypatch):
                                                                           request=httpx.Request("GET", "https://x")))
     with pytest.raises(ReceiptError):
         verify_receipt(copy.deepcopy(FIXTURE))
+
+
+@pytest.mark.parametrize("recibo", [None, "x", []])
+def test_malformed_recibo_is_a_receipt_error(recibo):
+    with pytest.raises(ReceiptError):
+        verify_receipt({"data": {}, "recibo": recibo}, PUBLIC_KEY)
+
+
+def test_malformed_signature_is_a_receipt_error():
+    p = copy.deepcopy(FIXTURE)
+    p["recibo"]["signature"] = "not base64!!"
+    with pytest.raises(ReceiptError, match="Malformed"):
+        verify_receipt(p, PUBLIC_KEY)
+
+
+@pytest.mark.parametrize("key", ["AAAA", "not base64!!"])
+def test_malformed_public_key_is_a_receipt_error(key):
+    with pytest.raises(ReceiptError):
+        verify_receipt(copy.deepcopy(FIXTURE), key)
