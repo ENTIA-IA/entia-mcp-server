@@ -69,7 +69,7 @@ def main() -> int:
         except ReceiptError as exc:
             status = f"NOT verified: {exc}"
             receipts_ok = False
-        receipts.append({"tool": name, "receipt_id": payload["recibo"].get("receipt_id"), "signature": status})
+        receipts.append({"tool": name, "receipt_id": (payload.get("recibo") or {}).get("receipt_id"), "signature": status})
 
     report = {
         "decision": decide(identity["data"], screening["data"], receipts_ok),

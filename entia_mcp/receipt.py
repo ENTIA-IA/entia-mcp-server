@@ -107,8 +107,8 @@ def verify_receipt(payload: dict[str, Any], public_key_b64: Optional[str] = None
 
     Returns True when both match; raises :class:`ReceiptError` otherwise. When
     ``public_key_b64`` is not given it is downloaded for the receipt's key_id."""
-    if not isinstance(payload, dict) or "recibo" not in payload or "data" not in payload:
-        raise ReceiptError("Not an ENTIA answer: expected the keys 'data' and 'recibo'")
+    if not isinstance(payload, dict) or "data" not in payload or not isinstance(payload.get("recibo"), dict):
+        raise ReceiptError("Not an ENTIA answer: expected 'data' and a 'recibo' object")
     receipt = dict(payload["recibo"])
     signature = receipt.pop("signature", None)
     status = receipt.pop("signature_status", None)
@@ -123,9 +123,12 @@ def verify_receipt(payload: dict[str, Any], public_key_b64: Optional[str] = None
         raise ReceiptError('Signature check needs: pip install "entia-mcp[verify]"') from exc
     key_b64 = public_key_b64 or fetch_public_key(str(receipt.get("key_id") or ""))
     try:
-        Ed25519PublicKey.from_public_bytes(base64.b64decode(key_b64)).verify(
-            base64.b64decode(signature), canonical(receipt)
-        )
+        public_key = Ed25519PublicKey.from_public_bytes(base64.b64decode(key_b64, validate=True))
+        raw_signature = base64.b64decode(signature, validate=True)
+    except (ValueError, TypeError) as exc:  # binascii.Error is a ValueError
+        raise ReceiptError(f"Malformed public key or signature: {exc}") from exc
+    try:
+        public_key.verify(raw_signature, canonical(receipt))
     except InvalidSignature as exc:
         raise ReceiptError("Invalid Ed25519 signature") from exc
     return True
