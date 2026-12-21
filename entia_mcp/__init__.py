@@ -4,4 +4,4 @@ from entia_mcp.client import EntiaClient, EntiaAPIError
 from entia_mcp.receipt import EntiaToolError, ReceiptError, tool_payload, verify_receipt
 
 __all__ = ["EntiaClient", "EntiaAPIError", "EntiaToolError", "ReceiptError", "tool_payload", "verify_receipt"]
-__version__ = "5.1.0"
+__version__ = "5.2.0"
