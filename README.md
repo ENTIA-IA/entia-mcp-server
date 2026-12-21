@@ -3,7 +3,7 @@
 Before your agent contracts, pays or recommends a company, ENTIA checks it against **official registers only** and returns
 the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 
-## 6 MCP tools
+## 8 MCP tools
 
 Same price in every country. Prices exclude taxes.
 
@@ -15,6 +15,8 @@ Same price in every country. Prices exclude taxes.
 | `riesgo_sanciones` | Is it on the EU, UN, OFAC or UK consolidated sanctions lists? (entities only; a match requires human review) | EUR 0.25 per evaluated screening (match, review or no match) | 5 |
 | `contratos_y_ayudas` | Which public contracts and grants has it received? (PLACSP, BDNS, TED, CORDIS) | EUR 0.10 per query with data | 2 |
 | `habilitaciones` | In which official Spanish sector and regional registers is it listed? (Spain only) | EUR 0.05 per query with data | 1 |
+| `expediente_contraparte` | The full counterparty file in one call and one receipt: identity in the official register, sanctions screening, public contracts and grants; in Spain also the registry sheet, BORME acts and sector registers. Each section says what was not available. | EUR 1.50 per file, only when the company is found and the sanctions screening is complete | 30 |
+| `vigilar_contraparte` | Watch a company and get daily alerts on changes in its official register, sanctions lists and public contracts and grants (`accion` = alta, lista, avisos, baja; optional signed webhook). | EUR 0.20 per company per month, charged at alta only when the company is found, then every 30 days while active; lista, avisos and baja are free | 4 per company per month |
 
 Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS
 signature). Natural persons (sole traders, directors) are never returned. Failed calls are never charged, and the same
@@ -29,7 +31,7 @@ query repeated on the same UTC day is charged once.
 | INTEGRATE | EUR 399 / month | 10,000 weighted units / month |
 | Empresa | On request | Volume and contract terms: https://entia.systems/mcp-setup#enterprise |
 
-There is no free plan: the 5 paid tools require a key. `cobertura` and `tools/list` are public. Canonical prices:
+There is no free plan: the 7 paid tools require a key. `cobertura` and `tools/list` are public. Canonical prices:
 [ai-pricing.json](https://entia.systems/.well-known/ai-pricing.json).
 
 ## Connect (< 2 minutes)
@@ -114,4 +116,4 @@ the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 
-<!-- last-synced: 2026-12-17 — Prices v2: tools/list (6 tools), mcp.json 5.1.0-p1, ai-pricing.json v2.1.0. -->
+<!-- last-synced: 2026-12-21 — expediente_contraparte and vigilar_contraparte: tools/list (8 tools), mcp.json 5.2.0-p1, ai-pricing.json v2.2.0. -->
