@@ -41,7 +41,7 @@ query repeated on the same UTC day is charged once.
 
 | Plan | Price | Includes |
 |---|---|---|
-| Por uso | No monthly fee | Pay per query with data (prices above), billed monthly. Monthly spending cap EUR 50, raised on request. |
+| Por uso | No monthly fee | Prepaid balance of EUR 5, 20 or 50. Each query with data deducts its price (prices above); you never spend more than the balance. |
 | BUILD | EUR 99 / month | 2,300 weighted units / month (1 unit = EUR 0.05 of the Por uso price) |
 | INTEGRATE | EUR 399 / month | 10,000 weighted units / month |
 | Empresa | On request | Volume and contract terms: https://entia.systems/mcp-setup#enterprise |
