@@ -71,6 +71,10 @@ There is no free plan: the 7 paid tools require a key. `cobertura` and `tools/li
 
 `Authorization: Bearer <key>` is also accepted. Without a key, a call to a paid tool returns HTTP 401.
 
+**opencode, Cline, GitHub Copilot CLI, Gemini CLI and Qwen Code** — these clients offer to sign in only while connecting.
+Use `https://mcp.entia.systems/mcp/connect`: same server and tools, but it asks for access on the first request.
+Setup for each one: [`integrations/sign-in-on-connect/`](integrations/sign-in-on-connect/).
+
 **Quick test** (lists the tools, no key needed):
 
 ```bash
