@@ -29,7 +29,7 @@ curl -X POST https://YOUR-N8N/webhook/entia-screen-before-paying \
   -d '{"pago_id":"INV-2026-0042","importe":1250,"moneda":"EUR","beneficiario":{"nif":"A28015865"}}'
 ```
 
-Input: `nif` (Spain), or `pais` + `id` (FR SIREN/SIRET, GB company number, NO orgnr, FI Y-tunnus, IE CRO, or
+Input: `nif` (Spain), or `pais` + `id` (FR SIREN/SIRET, GB company number, NO orgnr, FI Y-tunnus, EE registrikood, IE CRO, or
 `pais: "LEI"` with the LEI), or `nombre`. An empty or invalid input answers HTTP 400 without calling ENTIA.
 
 ## How decisions are made (fail-closed)

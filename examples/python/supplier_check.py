@@ -45,7 +45,7 @@ def decide(identity: dict, screening: dict, receipts_ok: bool) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("nif", nargs="?", help="Spanish legal-entity NIF/CIF, e.g. A28015865")
-    parser.add_argument("--pais", help="ES, FR, GB, NO, FI, IE or LEI")
+    parser.add_argument("--pais", help="ES, FR, GB, NO, FI, EE, IE or LEI")
     parser.add_argument("--id", help="Official id in that country, or the LEI")
     parser.add_argument("--nombre", help="Legal name (used for screening too)")
     args = parser.parse_args()

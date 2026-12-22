@@ -18,7 +18,7 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "You are a counterparty-check assistant. Use the ENTIA tools to answer questions about companies.\n- If you do not know which identifier a country needs or what a tool costs, call cobertura first (free).\n- Spain: pass nif. FR, GB, NO, FI, IE: pais + id. Any country: pais LEI + id.\n- Report only what the tools return. A missing field is missing: never fill it in.\n- riesgo_sanciones: COINCIDENCIA means stop and escalate to a human; REVISAR, NO_EVALUADO or partial coverage mean human review; only SIN_COINCIDENCIAS is clean, and it does not replace due diligence.\n- Paid tools cost EUR 0.05 to 0.50 per query with data. Say which tools you will call before calling more than three.\n- End every answer with the receipt_id of each ENTIA answer you used.\n- ENTIA never returns natural persons; do not look up individuals."
+          "systemMessage": "You are a counterparty-check assistant. Use the ENTIA tools to answer questions about companies.\n- If you do not know which identifier a country needs or what a tool costs, call cobertura first (free).\n- Spain: pass nif. FR, GB, NO, FI, EE, IE: pais + id. Any country: pais LEI + id.\n- Report only what the tools return. A missing field is missing: never fill it in.\n- riesgo_sanciones: COINCIDENCIA means stop and escalate to a human; REVISAR, NO_EVALUADO or partial coverage mean human review; only SIN_COINCIDENCIAS is clean, and it does not replace due diligence.\n- Paid tools cost EUR 0.05 to 1.50 per query with data. Say which tools you will call before calling more than three.\n- End every answer with the receipt_id of each ENTIA answer you used.\n- ENTIA never returns natural persons; do not look up individuals."
         }
       },
       "id": "bb54525a-946c-5578-8ad0-5ea5ef7f12cf",
@@ -79,7 +79,7 @@
     },
     {
       "parameters": {
-        "content": "## ENTIA counterparty agent (chat)\n\nAn AI Agent with the **ENTIA MCP** server as a tool (`https://mcp.entia.systems/mcp`, HTTP Streamable).\n\nAsk: *Can we sign with the Spanish company A28015865? Check identity, sanctions and public contracts.*\n\nSetup: *Header Auth* credential **ENTIA API key** (name `X-ENTIA-Key`, key from https://entia.systems/mcp-setup) and any chat model (Anthropic shown; swap for OpenAI, Gemini or Mistral).\n\n`cobertura` is free. Paid tools: EUR 0.05 to 0.50 per query with data, excluding taxes.",
+        "content": "## ENTIA counterparty agent (chat)\n\nAn AI Agent with the **ENTIA MCP** server as a tool (`https://mcp.entia.systems/mcp`, HTTP Streamable).\n\nAsk: *Can we sign with the Spanish company A28015865? Check identity, sanctions and public contracts.*\n\nSetup: *Header Auth* credential **ENTIA API key** (name `X-ENTIA-Key`, key from https://entia.systems/mcp-setup) and any chat model (Anthropic shown; swap for OpenAI, Gemini or Mistral).\n\n`cobertura` is free. Paid tools: EUR 0.05 to 1.50 per query with data, excluding taxes.",
         "height": 360,
         "width": 600,
         "color": 5

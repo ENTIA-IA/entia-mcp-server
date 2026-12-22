@@ -3,6 +3,20 @@
 Before your agent contracts, pays or recommends a company, ENTIA checks it against **official registers only** and returns
 the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 
+**16,405,439 companies** can be checked across 6 national registers, plus 3,130,845 active LEI entities worldwide:
+
+| Register | Identifier (`pais` + `id`) | Companies |
+|---|---|---|
+| France | SIREN / SIRET | 9,011,230 |
+| United Kingdom | Company number | 5,500,174 |
+| Norway | Organisation number | 696,146 |
+| Spain | NIF / CIF (`nif`) | 528,127 |
+| Estonia | Registrikood | 348,865 |
+| Ireland | CRO number | 320,897 |
+
+Finland (Y-tunnus) is also covered; its register is not included in the total. Counted in each official register on
+2026-12-21. `cobertura` returns the current figure and its definition per country.
+
 ## 8 MCP tools
 
 Same price in every country. Prices exclude taxes.
@@ -10,12 +24,12 @@ Same price in every country. Prices exclude taxes.
 | Tool | What it answers | Price (Por uso) | BUILD / INTEGRATE units |
 |---|---|---|---|
 | `cobertura` | Which countries ENTIA covers, what each tool returns in each country, the identifier it needs and the price per level. Call it first. | Free, no key needed | 0 |
-| `verificar_empresa` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name: legal name with the NIF attributed by ENTIA Identity Graph, and whether the registry level has the Commercial Registry sheet for it. FR, GB, NO, FI, IE by `pais` + official id; any company by LEI. | EUR 0.05 per query when the company is found | 1 |
+| `verificar_empresa` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name: legal name with the NIF attributed by ENTIA Identity Graph, and whether the registry level has the Commercial Registry sheet for it. FR, GB, NO, FI, EE, IE by `pais` + official id; any company by LEI. | EUR 0.05 per query when the company is found | 1 |
 | `verificar_empresa_registro` | Spain, registry level: the Commercial Registry sheet (Hoja) and BORME acts of a company by NIF/CIF or exact legal name. If no sheet is linked, nothing is returned and nothing is charged. | EUR 0.50 per query with the sheet | 10 |
 | `riesgo_sanciones` | Is it on the EU, UN, OFAC or UK consolidated sanctions lists? (entities only; a match requires human review) | EUR 0.25 per evaluated screening (match, review or no match) | 5 |
 | `contratos_y_ayudas` | Which public contracts and grants has it received? (PLACSP, BDNS, TED, CORDIS) | EUR 0.10 per query with data | 2 |
-| `habilitaciones` | In which official Spanish sector and regional registers is it listed? (Spain only) | EUR 0.05 per query with data | 1 |
-| `expediente_contraparte` | The full counterparty file in one call and one receipt: identity in the official register, sanctions screening, public contracts and grants; in Spain also the registry sheet, BORME acts and sector registers. Each section says what was not available. | EUR 1.50 per file, only when the company is found and the sanctions screening is complete | 30 |
+| `habilitaciones` | Is it in one of five Spanish regional registers? Cooperatives of Andalusia and Galicia, industrial safety agents of Catalonia, installation companies of Aragon, social care centre owners of Madrid | EUR 0.05 per query with data | 1 |
+| `expediente_contraparte` | The full counterparty file in one call and one receipt: identity in the official register, sanctions screening, public contracts and grants; in Spain also the registry sheet, BORME acts and five regional registers. Each section says what was not available. | EUR 1.50 per file, only when the company is found and the sanctions screening is complete | 30 |
 | `vigilar_contraparte` | Watch a company and get daily alerts on changes in its official register, sanctions lists and public contracts and grants (`accion` = alta, lista, avisos, baja; optional signed webhook). | EUR 0.20 per company per month, charged at alta only when the company is found, then every 30 days while active; lista, avisos and baja are free | 4 per company per month |
 
 Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS
@@ -56,6 +70,10 @@ There is no free plan: the 7 paid tools require a key. `cobertura` and `tools/li
 ```
 
 `Authorization: Bearer <key>` is also accepted. Without a key, a call to a paid tool returns HTTP 401.
+
+**opencode, Cline, GitHub Copilot CLI, Gemini CLI and Qwen Code** — these clients offer to sign in only while connecting.
+Use `https://mcp.entia.systems/mcp/connect`: same server and tools, but it asks for access on the first request.
+Setup for each one: [`integrations/sign-in-on-connect/`](integrations/sign-in-on-connect/).
 
 **Quick test** (lists the tools, no key needed):
 
@@ -116,4 +134,4 @@ the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 
-<!-- last-synced: 2026-12-21 — expediente_contraparte and vigilar_contraparte: tools/list (8 tools), mcp.json 5.2.0-p1, ai-pricing.json v2.2.0. -->
+<!-- last-synced: 2026-12-22 — Estonia (EE) and volume per register: cobertura tool (8 tools, 6 registers), mcp.json 5.2.0-p1, ai-pricing.json v2.2.0. -->

@@ -1,6 +1,6 @@
 # ENTIA in Cursor
 
-Two ways to connect. Both give your agent the 6 ENTIA tools; `cobertura` is free.
+Two ways to connect. Both give your agent the 8 ENTIA tools; `cobertura` is free.
 
 ## A. API key (recommended for teams and CI)
 
@@ -19,6 +19,9 @@ cursor://anysphere.cursor-deeplink/mcp/install?name=entia&config=eyJ1cmwiOiJodHR
 
 The `config` parameter is base64 of `{"url":"https://mcp.entia.systems/mcp"}`; no key is embedded.
 
+**Cursor CLI:** it signs in only while connecting, so use `https://mcp.entia.systems/mcp/connect` as the `url`, without
+the `headers` block.
+
 ## Try it
 
 Ask the agent, for example:
@@ -31,5 +34,6 @@ Ask the agent, for example:
 missing, a match needs human review, cite the receipt). Copy it to `.cursor/rules/` in your project.
 
 Prices (Por uso, exclude taxes): verificar_empresa and habilitaciones EUR 0.05, contratos_y_ayudas EUR 0.10,
-riesgo_sanciones EUR 0.25, verificar_empresa_registro EUR 0.50, only when the answer has data. Plans:
-https://entia.systems/mcp-setup
+verificar_empresa_registro EUR 0.50 and expediente_contraparte EUR 1.50, only when the answer has data;
+riesgo_sanciones EUR 0.25 for every completed screening, with or without a match; vigilar_contraparte EUR 0.20 per
+company and month. Plans: https://entia.systems/mcp-setup

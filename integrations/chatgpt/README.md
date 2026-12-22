@@ -10,5 +10,5 @@ so no key is pasted into ChatGPT.
 4. In a chat, enable the ENTIA connector and ask: *"Use ENTIA to verify the Spanish company with NIF A28015865
    and screen it for sanctions. Give me the receipt ids."*
 
-`cobertura` is free. The other tools are charged per query with data on your ENTIA plan (EUR 0.05 to 0.50,
+`cobertura` is free. The other tools are charged per query with data on your ENTIA plan (EUR 0.05 to 1.50,
 excluding taxes). OpenAI's own steps and plan availability may change: https://help.openai.com
