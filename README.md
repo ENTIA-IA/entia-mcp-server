@@ -17,7 +17,7 @@ the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 Finland (Y-tunnus) is also covered; its register is not included in the total. Counted in each official register on
 2026-12-21. `cobertura` returns the current figure and its definition per country.
 
-## 8 MCP tools
+## 9 MCP tools
 
 Same price in every country. Prices exclude taxes.
 
@@ -31,6 +31,7 @@ Same price in every country. Prices exclude taxes.
 | `habilitaciones` | Is it in one of five Spanish regional registers? Cooperatives of Andalusia and Galicia, industrial safety agents of Catalonia, installation companies of Aragon, social care centre owners of Madrid | EUR 0.05 per query with data | 1 |
 | `expediente_contraparte` | The full counterparty file in one call and one receipt: identity in the official register, sanctions screening, public contracts and grants; in Spain also the registry sheet, BORME acts and five regional registers. Each section says what was not available. | EUR 1.50 per file, only when the company is found and the sanctions screening is complete | 30 |
 | `vigilar_contraparte` | Watch a company and get daily alerts on changes in its official register, sanctions lists and public contracts and grants (`accion` = alta, lista, avisos, baja; optional signed webhook). | EUR 0.20 per company per month, charged at alta only when the company is found, then every 30 days while active; lista, avisos and baja are free | 4 per company per month |
+| `informe_mercado` | ENTIA Market Intelligence, Spain only: market report of a company's business group from the official open data of the CNMC. Telecoms (mobile, FTTH, broadband, number portability, revenue) and electricity (supply points), with shares, 12-month changes and the market leader. By `nif` or `nombre`, optional `sector`. Each figure names its CNMC dataset and period; the block derived from CNMC data is delivered under CC BY-SA 4.0 with attribution. | EUR 9.90 per report, only when the business group has official CNMC figures in the sector | 198 |
 
 Every answer attributes each source and carries a provenance receipt signed by ENTIA (Ed25519; not a qualified eIDAS
 signature). Natural persons (sole traders, directors) are never returned. Failed calls are never charged, and the same
@@ -45,7 +46,7 @@ query repeated on the same UTC day is charged once.
 | INTEGRATE | EUR 399 / month | 10,000 weighted units / month |
 | Empresa | On request | Volume and contract terms: https://entia.systems/mcp-setup#enterprise |
 
-There is no free plan: the 7 paid tools require a key. `cobertura` and `tools/list` are public. Canonical prices:
+There is no free plan: the 8 paid tools require a key. `cobertura` and `tools/list` are public. Canonical prices:
 [ai-pricing.json](https://entia.systems/.well-known/ai-pricing.json).
 
 ## Connect (< 2 minutes)
@@ -93,6 +94,7 @@ curl -s -X POST https://mcp.entia.systems/mcp \
 ## Links
 
 - Product page: https://entia.systems/mcp-counterparty-verification
+- Market report: https://entia.systems/mcp-market-report
 - Setup and keys: https://entia.systems/mcp-setup
 - Documentation: https://entia.systems/mcp-docs
 - Sources and licences: https://entia.systems/mcp-sources
@@ -134,4 +136,4 @@ the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 
-<!-- last-synced: 2026-12-22 — Estonia (EE) and volume per register: cobertura tool (8 tools, 6 registers), mcp.json 5.2.0-p1, ai-pricing.json v2.2.0. -->
+<!-- last-synced: 2026-12-22 — informe_mercado (9 tools), volume counted 2026-12-21; mirrors the live tools/list. -->

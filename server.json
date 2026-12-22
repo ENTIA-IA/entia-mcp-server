@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.entia-systems-core/entity-verification",
   "title": "ENTIA Counterparty Verification",
-  "description": "Counterparty checks for AI agents from official registers: identity, sanctions, contracts.",
-  "version": "5.2.1",
+  "description": "Counterparty checks and market reports for AI agents, from official registers and regulators.",
+  "version": "5.3.0",
   "websiteUrl": "https://entia.systems/mcp-counterparty-verification",
   "repository": {
     "url": "https://github.com/ENTIA-IA/entia-mcp-server",

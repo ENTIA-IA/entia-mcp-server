@@ -36,4 +36,4 @@ missing, a match needs human review, cite the receipt). Copy it to `.cursor/rule
 Prices (Por uso, exclude taxes): verificar_empresa and habilitaciones EUR 0.05, contratos_y_ayudas EUR 0.10,
 verificar_empresa_registro EUR 0.50 and expediente_contraparte EUR 1.50, only when the answer has data;
 riesgo_sanciones EUR 0.25 for every completed screening, with or without a match; vigilar_contraparte EUR 0.20 per
-company and month. Plans: https://entia.systems/mcp-setup
+company and month; informe_mercado EUR 9.90 per report with data. Plans: https://entia.systems/mcp-setup

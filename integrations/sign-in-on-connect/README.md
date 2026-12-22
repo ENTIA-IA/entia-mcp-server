@@ -6,7 +6,7 @@ These clients offer to sign in only when the server asks for it while connecting
 https://mcp.entia.systems/mcp/connect
 ```
 
-It is the same server, with the same 8 tools and prices as `https://mcp.entia.systems/mcp`. The only difference is that it
+It is the same server, with the same 9 tools and prices as `https://mcp.entia.systems/mcp`. The only difference is that it
 asks for access on the first request, so the client opens the ENTIA page where you sign in or get a key. Every other client
 should keep using `https://mcp.entia.systems/mcp`.
 
