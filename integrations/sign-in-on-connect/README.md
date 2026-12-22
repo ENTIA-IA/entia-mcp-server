@@ -26,7 +26,7 @@ should keep using `https://mcp.entia.systems/mcp`.
 }
 ```
 
-Then run `opencode mcp auth entia`.
+Then run `opencode mcp auth entia`. To sign in again with another key, run `opencode mcp logout entia` first.
 
 ## Cline
 
