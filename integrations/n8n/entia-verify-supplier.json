@@ -54,7 +54,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// ENTIA MCP endpoint. Keep the key in the \"ENTIA API key\" credential (Header Auth, name X-ENTIA-Key).\nconst ENTIA_MCP_URL = 'https://mcp.entia.systems/mcp';\nconst src = $json.body ?? $json;\nconst query = {};\nfor (const k of ['nif', 'pais', 'id', 'nombre']) if (src[k]) query[k] = String(src[k]).trim();\nif (!query.nif && !(query.pais && query.id) && !query.nombre) {\n  return { json: { input_error: 'Give nif (Spain), or pais + id (FR, GB, NO, FI, IE, LEI), or nombre. Nothing was called or charged.' } };\n}\nreturn { json: { mcp_url: ENTIA_MCP_URL, query, ref: src.ref ?? null } };"
+        "jsCode": "// ENTIA MCP endpoint. Keep the key in the \"ENTIA API key\" credential (Header Auth, name X-ENTIA-Key).\nconst ENTIA_MCP_URL = 'https://mcp.entia.systems/mcp';\nconst src = $json.body ?? $json;\nconst query = {};\nfor (const k of ['nif', 'pais', 'id', 'nombre']) if (src[k]) query[k] = String(src[k]).trim();\nif (!query.nif && !(query.pais && query.id) && !query.nombre) {\n  return { json: { input_error: 'Give nif (Spain), or pais + id (FR, GB, NO, FI, EE, IE, LEI), or nombre. Nothing was called or charged.' } };\n}\nreturn { json: { mcp_url: ENTIA_MCP_URL, query, ref: src.ref ?? null } };"
       },
       "id": "cda15718-c5a3-59ff-acc3-46f262626b54",
       "name": "Prepare query",
@@ -237,7 +237,7 @@
     },
     {
       "parameters": {
-        "content": "## ENTIA: verify a supplier before onboarding\n\nPOST `{\"nif\":\"A28015865\"}` (Spain) or `{\"pais\":\"NO\",\"id\":\"923609016\"}` (FR, GB, NO, FI, IE, LEI) to the webhook, or press *Run with example*.\n\n1. **verificar_empresa**: is it in the official register? EUR 0.05 when found.\n2. **riesgo_sanciones**: EU, UN, OFAC, UK lists. EUR 0.25 when fully evaluated.\n3. **Decision**: OK / REVIEW / BLOCK / ERROR, fail-closed, with the signed receipt ids.\n\nSetup: create a *Header Auth* credential named **ENTIA API key** (name `X-ENTIA-Key`, value your key from https://entia.systems/mcp-setup) and select it in both HTTP nodes; protect the Webhook with a second *Header Auth* credential (**Webhook secret**). Prices exclude taxes; failed calls are not charged.",
+        "content": "## ENTIA: verify a supplier before onboarding\n\nPOST `{\"nif\":\"A28015865\"}` (Spain) or `{\"pais\":\"NO\",\"id\":\"923609016\"}` (FR, GB, NO, FI, EE, IE, LEI) to the webhook, or press *Run with example*.\n\n1. **verificar_empresa**: is it in the official register? EUR 0.05 when found.\n2. **riesgo_sanciones**: EU, UN, OFAC, UK lists. EUR 0.25 when fully evaluated.\n3. **Decision**: OK / REVIEW / BLOCK / ERROR, fail-closed, with the signed receipt ids.\n\nSetup: create a *Header Auth* credential named **ENTIA API key** (name `X-ENTIA-Key`, value your key from https://entia.systems/mcp-setup) and select it in both HTTP nodes; protect the Webhook with a second *Header Auth* credential (**Webhook secret**). Prices exclude taxes; failed calls are not charged.",
         "height": 380,
         "width": 640,
         "color": 5

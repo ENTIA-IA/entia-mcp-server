@@ -54,7 +54,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// ENTIA MCP endpoint. Keep the key in the \"ENTIA API key\" credential (Header Auth, name X-ENTIA-Key).\nconst ENTIA_MCP_URL = 'https://mcp.entia.systems/mcp';\nconst src0 = $json.body ?? $json;\nconst src = src0.beneficiario ?? src0;\nconst query = {};\nfor (const k of ['nif', 'pais', 'id', 'nombre']) if (src[k]) query[k] = String(src[k]).trim();\nif (!query.nif && !(query.pais && query.id) && !query.nombre) {\n  return { json: { input_error: 'Give nif (Spain), or pais + id (FR, GB, NO, FI, IE, LEI), or nombre. Nothing was called or charged.' } };\n}\nreturn { json: { mcp_url: ENTIA_MCP_URL, query, pago: { id: src0.pago_id ?? null, importe: src0.importe ?? null, moneda: src0.moneda ?? 'EUR' } } };"
+        "jsCode": "// ENTIA MCP endpoint. Keep the key in the \"ENTIA API key\" credential (Header Auth, name X-ENTIA-Key).\nconst ENTIA_MCP_URL = 'https://mcp.entia.systems/mcp';\nconst src0 = $json.body ?? $json;\nconst src = src0.beneficiario ?? src0;\nconst query = {};\nfor (const k of ['nif', 'pais', 'id', 'nombre']) if (src[k]) query[k] = String(src[k]).trim();\nif (!query.nif && !(query.pais && query.id) && !query.nombre) {\n  return { json: { input_error: 'Give nif (Spain), or pais + id (FR, GB, NO, FI, EE, IE, LEI), or nombre. Nothing was called or charged.' } };\n}\nreturn { json: { mcp_url: ENTIA_MCP_URL, query, pago: { id: src0.pago_id ?? null, importe: src0.importe ?? null, moneda: src0.moneda ?? 'EUR' } } };"
       },
       "id": "ddfc0fbe-5824-522a-9816-3a98fa24d6d9",
       "name": "Prepare query",

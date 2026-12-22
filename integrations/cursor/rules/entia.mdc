@@ -4,7 +4,7 @@ alwaysApply: false
 ---
 
 - Call `cobertura` (free) first when you do not know which identifier a country needs or what a tool costs.
-- Spain: pass `nif` (legal-entity NIF/CIF). FR, GB, NO, FI, IE: pass `pais` + `id` (official id). Any country: `pais: "LEI"` + `id`.
+- Spain: pass `nif` (legal-entity NIF/CIF). FR, GB, NO, FI, EE, IE: pass `pais` + `id` (official id). Any country: `pais: "LEI"` + `id`.
 - Every answer is `{data, recibo}`. Quote `recibo.receipt_id` when you report a result.
 - A missing field is missing: never read it as zero or fill it in.
 - `riesgo_sanciones.resultado`: `COINCIDENCIA` = exact match, stop and escalate to a human; `REVISAR` = possible match, human review; `NO_EVALUADO` or `cobertura_parcial: true` = not a clean result; only `SIN_COINCIDENCIAS` is clean, and it does not replace due diligence.
