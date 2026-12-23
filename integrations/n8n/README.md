@@ -4,12 +4,12 @@ Three workflows ready to import (*Workflows, Import from file*). Tested on n8n 2
 
 | Workflow | What it does | ENTIA cost per run (Por uso) |
 |---|---|---|
-| [`entia-verify-supplier.json`](entia-verify-supplier.json) | Webhook or manual run: verifies a company in its official register (`verificar_empresa`) and screens it against EU, UN, OFAC and UK sanctions (`riesgo_sanciones`). Answers `OK`, `REVIEW`, `BLOCK` or `ERROR` with the signed receipt ids. | up to EUR 0.30 |
+| [`entia-verify-supplier.json`](entia-verify-supplier.json) | Webhook or manual run: verifies a company in its official register (`verify_company`) and screens it against EU, UN, OFAC and UK sanctions (`screen_sanctions`). Answers `OK`, `REVIEW`, `BLOCK` or `ERROR` with the signed receipt ids. | up to EUR 0.30 |
 | [`entia-sanctions-before-payment.json`](entia-sanctions-before-payment.json) | Webhook for a payment request: confirms the payee is exactly one company in its official register, screens it, and only releases the payment on a clean, complete screening. Anything else is held for a human. | up to EUR 0.30 |
 | [`entia-counterparty-agent.json`](entia-counterparty-agent.json) | Chat agent with the ENTIA MCP server as a tool (MCP Client Tool, HTTP Streamable). Ask in plain language: *"Can we sign with A28015865? Check identity, sanctions and public contracts."* | depends on the questions |
 
 Prices exclude taxes. ENTIA charges only answers with data; failed calls (401, 429, invalid input) are never
-charged, and the same query repeated on the same UTC day is charged once. `cobertura` is free.
+charged, and the same query repeated on the same UTC day is charged once. `coverage_and_prices` is free.
 
 ## Setup (2 minutes)
 

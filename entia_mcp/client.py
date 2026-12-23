@@ -6,7 +6,7 @@ source of truth.
 
 Usage:
     client = EntiaClient(api_key="entia_live_...")
-    client.call_tool("verificar_empresa", {"nif": "A28015865"})
+    client.call_tool("verify_company", {"country": "ES", "company_id": "A28015865"})
 """
 
 from __future__ import annotations

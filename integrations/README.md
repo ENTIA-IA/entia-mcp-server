@@ -12,5 +12,5 @@
 | n8n | [`n8n/`](n8n/) | Header Auth credential |
 
 Server: `https://mcp.entia.systems/mcp` (Streamable HTTP). Keys: https://entia.systems/mcp-setup.
-`cobertura` is free and needs no key. Never commit a key: every config here reads it from the environment
+`coverage_and_prices` is free and needs no key. Never commit a key: every config here reads it from the environment
 or from the client's secret store.

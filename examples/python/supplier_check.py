@@ -4,8 +4,8 @@
     ENTIA_API_KEY=entia_live_... python examples/python/supplier_check.py A28015865
     ENTIA_API_KEY=entia_live_... python examples/python/supplier_check.py --pais NO --id 923609016
 
-Cost on the Por uso plan (prices exclude taxes): verificar_empresa EUR 0.05 when the company is found,
-riesgo_sanciones EUR 0.25 when the screening is fully evaluated. Failed calls and answers without data
+Cost on the Por uso plan (prices exclude taxes): verify_company EUR 0.05 when the company is found,
+screen_sanctions EUR 0.25 when the screening is fully evaluated. Failed calls and answers without data
 are not charged. Get a key at https://entia.systems/mcp-setup
 
 The decision is fail-closed: anything other than exactly one company found, a complete screening with no
@@ -55,14 +55,16 @@ def main() -> int:
 
     client = EntiaClient()
     try:
-        identity = tool_payload(client.call_tool("verificar_empresa", query))
-        screening = tool_payload(client.call_tool("riesgo_sanciones", query))
+        # A legal name alone is looked up in Spain: verify_company asks for the country explicitly.
+        by_name_only = not (args.nif or args.pais)
+        identity = tool_payload(client.call_tool("verify_company", {"pais": "ES", **query} if by_name_only else query))
+        screening = tool_payload(client.call_tool("screen_sanctions", query))
     except (EntiaAPIError, EntiaToolError) as exc:
         print(f"ENTIA call failed, nothing approved: {exc}", file=sys.stderr)
         return 2
 
     receipts, receipts_ok = [], True
-    for name, payload in (("verificar_empresa", identity), ("riesgo_sanciones", screening)):
+    for name, payload in (("verify_company", identity), ("screen_sanctions", screening)):
         try:
             verify_receipt(payload)
             status = "verified"
