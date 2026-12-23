@@ -25,5 +25,5 @@ Settings, Connectors, *Add custom connector*, URL `https://mcp.entia.systems/mcp
 ## Try it
 
 - `/mcp` lists the 8 ENTIA tools.
-- *"Use ENTIA cobertura and tell me which identifier each country needs."* (free)
-- *"Check our top 5 suppliers in suppliers.csv with ENTIA verificar_empresa and riesgo_sanciones, and write the result with receipt ids to suppliers_checked.csv."* (EUR 0.30 per supplier at most)
+- *"Use ENTIA coverage_and_prices and tell me which identifier each country needs."* (free)
+- *"Check our top 5 suppliers in suppliers.csv with ENTIA verify_company and screen_sanctions, and write the result with receipt ids to suppliers_checked.csv."* (EUR 0.30 per supplier at most)

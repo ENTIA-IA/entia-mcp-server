@@ -1,6 +1,6 @@
 # ENTIA in Cursor
 
-Two ways to connect. Both give your agent the 8 ENTIA tools; `cobertura` is free.
+Two ways to connect. Both give your agent the 9 ENTIA tools; `coverage_and_prices` is free.
 
 ## A. API key (recommended for teams and CI)
 
@@ -26,14 +26,14 @@ the `headers` block.
 
 Ask the agent, for example:
 
-- *"Use ENTIA cobertura to show which countries and identifiers you can check, and the price of each tool."* (free)
+- *"Use ENTIA coverage_and_prices to show which countries and identifiers you can check, and the price of each tool."* (free)
 - *"Before we add this supplier to `vendors.yaml`, verify NIF A28015865 with ENTIA and screen it for sanctions. Show the receipt ids."* (EUR 0.05 + 0.25)
-- *"Write a pre-commit check that calls ENTIA riesgo_sanciones for every new counterparty in `suppliers.csv` and fails unless the result is SIN_COINCIDENCIAS with full coverage."*
+- *"Write a pre-commit check that calls ENTIA screen_sanctions for every new counterparty in `suppliers.csv` and fails unless the result is SIN_COINCIDENCIAS with full coverage."*
 
 [`.cursor/rules/entia.mdc`](rules/entia.mdc) tells the agent how to read ENTIA answers (missing fields are
 missing, a match needs human review, cite the receipt). Copy it to `.cursor/rules/` in your project.
 
-Prices (Por uso, exclude taxes): verificar_empresa and habilitaciones EUR 0.05, contratos_y_ayudas EUR 0.10,
-verificar_empresa_registro EUR 0.50 and expediente_contraparte EUR 1.50, only when the answer has data;
-riesgo_sanciones EUR 0.25 for every completed screening, with or without a match; vigilar_contraparte EUR 0.20 per
-company and month; informe_mercado EUR 9.90 per report with data. Plans: https://entia.systems/mcp-setup
+Prices (Por uso, exclude taxes): verify_company and spain_regional_registers EUR 0.05, public_contracts_and_grants EUR 0.10,
+spain_commercial_registry EUR 0.50 and counterparty_due_diligence_report EUR 1.50, only when the answer has data;
+screen_sanctions EUR 0.25 for every completed screening, with or without a match; monitor_company EUR 0.20 per
+company and month; spain_market_report EUR 9.90 per report with data. Plans: https://entia.systems/mcp-setup

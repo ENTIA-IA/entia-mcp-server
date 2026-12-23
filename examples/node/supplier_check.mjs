@@ -2,8 +2,8 @@
 //
 //   ENTIA_API_KEY=entia_live_... node examples/node/supplier_check.mjs A28015865
 //
-// Cost on the Por uso plan (prices exclude taxes): verificar_empresa EUR 0.05 when the company is found,
-// riesgo_sanciones EUR 0.25 when the screening is fully evaluated. Failed calls and answers without data
+// Cost on the Por uso plan (prices exclude taxes): verify_company EUR 0.05 when the company is found,
+// screen_sanctions EUR 0.25 when the screening is fully evaluated. Failed calls and answers without data
 // are not charged. Get a key at https://entia.systems/mcp-setup
 //
 // Fail-closed: anything other than exactly one company with a complete screening and no match is REVIEW.
@@ -48,8 +48,8 @@ if (!nif) {
 }
 
 try {
-  const identity = await callTool("verificar_empresa", { nif });
-  const screening = await callTool("riesgo_sanciones", { nif });
+  const identity = await callTool("verify_company", { nif });
+  const screening = await callTool("screen_sanctions", { nif });
   const s = screening.data;
   const decision =
     s.resultado === "COINCIDENCIA" ? "BLOCK"

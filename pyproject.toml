@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entia-mcp"
-version = "5.3.0"
+version = "5.4.0"
 description = "ENTIA Counterparty Verification: client and stdio bridge for the hosted ENTIA MCP server (official registers, sanctions, public contracts, Spanish regional registers)."
 readme = "README.md"
 requires-python = ">=3.10"

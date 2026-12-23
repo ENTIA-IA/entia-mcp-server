@@ -10,7 +10,7 @@ signature or a qualified timestamp.
 
     from entia_mcp import EntiaClient, tool_payload, verify_receipt
 
-    payload = tool_payload(EntiaClient().call_tool("verificar_empresa", {"nif": "A28015865"}))
+    payload = tool_payload(EntiaClient().call_tool("verify_company", {"country": "ES", "company_id": "A28015865"}))
     verify_receipt(payload)          # True, or raises ReceiptError
 
 Signature checks need the optional dependency: ``pip install "entia-mcp[verify]"``.
