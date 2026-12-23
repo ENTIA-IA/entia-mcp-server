@@ -141,4 +141,4 @@ the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 
-<!-- last-synced: 2026-12-23 — English tool names (9 tools), volume counted 2026-12-21; mirrors the live tools/list. -->
+<!-- last-synced: 2026-12-23 — English tool names (9 tools), volume counted 2026-12-23; mirrors the live tools/list. -->
