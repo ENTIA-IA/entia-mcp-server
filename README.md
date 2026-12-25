@@ -3,13 +3,12 @@
 Before your agent contracts, pays or recommends a company, ENTIA checks it against **official registers only** and returns
 the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 
-**15,873,540 companies** can be checked in 5 national registers, plus 494,338 Spanish companies and 3,134,710 active LEI
-entities worldwide:
+**16,368,122 companies** can be checked across 6 national registers, plus 3,135,115 active LEI entities worldwide:
 
 | Register | Identifier (`country` + `company_id`) | Companies |
 |---|---|---|
 | France | SIREN / SIRET | 9,014,434 |
-| United Kingdom | Company number | 5,492,721 |
+| United Kingdom | Company number | 5,492,965 |
 | Norway | Organisation number | 696,274 |
 | Spain | NIF / CIF | 494,338 |
 | Estonia | Registrikood | 348,979 |
