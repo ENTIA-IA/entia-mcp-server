@@ -3,19 +3,18 @@
 Before your agent contracts, pays or recommends a company, ENTIA checks it against **official registers only** and returns
 the proof. Remote MCP server: `https://mcp.entia.systems/mcp` (Streamable HTTP).
 
-**16,399,459 companies** can be checked across 6 national registers, plus 3,133,400 active LEI entities worldwide:
+**16,368,122 companies** can be checked across 6 national registers, plus 3,135,115 active LEI entities worldwide:
 
 | Register | Identifier (`country` + `company_id`) | Companies |
 |---|---|---|
-| France | SIREN / SIRET | 9,013,419 |
-| United Kingdom | Company number | 5,491,730 |
-| Norway | Organisation number | 696,177 |
-| Spain | NIF / CIF | 528,127 |
-| Estonia | Registrikood | 348,965 |
-| Ireland | CRO number | 321,041 |
+| France | SIREN / SIRET | 9,014,434 |
+| United Kingdom | Company number | 5,492,965 |
+| Norway | Organisation number | 696,274 |
+| Spain | NIF / CIF | 494,338 |
+| Estonia | Registrikood | 348,979 |
+| Ireland | CRO number | 321,132 |
 
-Finland (Y-tunnus) is also covered; its register is not included in the total. Counted in each official register on
-2026-12-23. `coverage_and_prices` returns the current figure and its definition per country.
+Finland (Y-tunnus) is also covered; its register is not included in the total. Counted on 2026-12-24. `coverage_and_prices` returns the current figure and its definition per country.
 
 ## 9 MCP tools
 
@@ -26,7 +25,7 @@ Same price in every country. Prices exclude taxes. Tools named `spain_*` cover S
 | `coverage_and_prices` | Which countries ENTIA covers, what each tool returns in each country, the identifier it needs and the price per level. Call it first. | Free, no key needed | 0 |
 | `verify_company` | Is the company registered and what is its legal identity? Spain by NIF/CIF or exact legal name: legal name with the NIF attributed by ENTIA Identity Graph, and whether the registry level has the Commercial Registry sheet for it. FR, GB, NO, FI, EE, IE by `country` + `company_id`; any company by LEI. | EUR 0.05 per query when the company is found | 1 |
 | `spain_commercial_registry` | Spain, registry level: the Commercial Registry sheet (Hoja) and BORME acts of a company by NIF/CIF or exact legal name. If no sheet is linked, nothing is returned and nothing is charged. | EUR 0.50 per query with the sheet | 10 |
-| `screen_sanctions` | Is it on the EU, UN, OFAC or UK consolidated sanctions lists? (entities only; a match requires human review) | EUR 0.25 per evaluated screening (match, review or no match) | 5 |
+| `screen_sanctions` | Is it on the EU, UN or UK consolidated sanctions lists, or the US OFAC SDN list? (entities only; a match requires human review) | EUR 0.25 per evaluated screening (match, review or no match) | 5 |
 | `public_contracts_and_grants` | Which public contracts and grants has it received? (PLACSP, BDNS, TED, CORDIS) | EUR 0.10 per query with data | 2 |
 | `spain_regional_registers` | Is it in one of five Spanish regional registers? Cooperatives of Andalusia and Galicia, industrial safety agents of Catalonia, installation companies of Aragon, social care centre owners of Madrid | EUR 0.05 per query with data | 1 |
 | `counterparty_due_diligence_report` | The full counterparty file in one call and one receipt: identity in the official register, sanctions screening, public contracts and grants; in Spain also the registry sheet, BORME acts and five regional registers. Each section says what was not available. | EUR 1.50 per file, only when the company is found and the sanctions screening is complete | 30 |
@@ -51,12 +50,17 @@ receipts keep their original field names and tool names.
 | INTEGRATE | EUR 399 / month | 10,000 weighted units / month |
 | Empresa | On request | Volume and contract terms: https://entia.systems/mcp-setup#enterprise |
 
-There is no free plan: the 8 paid tools require a key. `coverage_and_prices` and `tools/list` are public. Canonical prices:
+**First 50 queries free.** Each customer gets 50 queries with data at no cost, once, on Por uso, BUILD and INTEGRATE,
+without a card and with a verified email: https://entia.systems/mcp-setup#free. `counterparty_due_diligence_report`,
+`monitor_company` and `spain_market_report` are always paid. Nothing is charged automatically when the 50 run out.
+
+The 8 paid tools require a key, also during the 50 free queries. `coverage_and_prices` and `tools/list` are public. Canonical prices:
 [ai-pricing.json](https://entia.systems/.well-known/ai-pricing.json).
 
 ## Connect (< 2 minutes)
 
-1. Get a key at **https://entia.systems/mcp-setup** (Stripe checkout; accept the conditions).
+1. Get a key at **https://entia.systems/mcp-setup** (50 free queries with a verified email, or Stripe checkout; accept the
+   conditions).
 2. Add the server to your client.
 
 **Claude** (claude.ai or Claude Desktop): Settings → Connectors → Add custom connector →
@@ -141,4 +145,4 @@ the [MCP Terms](https://entia.systems/legal/en/mcp-terms) and the
 sui generis database right (Directive 96/9/EC). Cloning this repository grants
 no right whatsoever over the corpus.
 
-<!-- last-synced: 2026-12-23 — English tool names (9 tools), volume counted 2026-12-23; mirrors the live tools/list. -->
+<!-- last-synced: 2026-12-25 — English tool names (9 tools), volume counted 2026-12-24; mirrors the live tools/list. -->

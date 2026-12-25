@@ -50,7 +50,7 @@ def parse_body(text: str, content_type: str) -> list[dict[str, Any]]:
 
 
 class EntiaClient:
-    """Synchronous client. An API key is required: there is no free plan."""
+    """Synchronous client. An API key is required, also for the first 50 free queries."""
 
     def __init__(
         self,
